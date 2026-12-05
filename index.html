@@ -1,0 +1,3121 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UUPK 27/2026 — Dashboard Eksekutif & Bank Data Ketenagakerjaan</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            navy: { 950: '#070d19', 900: '#0f172a', 800: '#1e293b', 700: '#334155' },
+            teal: { 950: '#042f2e', 900: '#134e4a', 800: '#115e59', 700: '#0f766e', 600: '#0d9488' },
+            gold: { 400: '#fbbf24', 500: '#f59e0b', 600: '#d97706' }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js & Lucide Icons CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    .nav-item.active {
+      background: linear-gradient(90deg, rgba(13, 148, 136, 0.28) 0%, rgba(15, 118, 110, 0.08) 100%);
+      border-left: 3px solid #f59e0b;
+      color: #ffffff;
+    }
+    .fade-in { animation: fadeIn 0.22s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .admin-only { display: none; }
+    body.role-admin .admin-only { display: inline-flex; }
+    body.role-admin .admin-only-block { display: block; }
+    body.role-admin .admin-only-cell { display: table-cell; }
+    .admin-only-block { display: none; }
+    .admin-only-cell { display: none; }
+  </style>
+</head>
+<body class="antialiased overflow-x-hidden role-guest">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+  <!-- Sidebar Navigation -->
+  <aside id="sidebar" class="fixed top-0 left-0 z-50 h-screen w-72 bg-navy-900 text-slate-300 flex flex-col transition-transform duration-300 -translate-x-full lg:translate-x-0 border-r border-slate-800 shadow-2xl">
+    <!-- Brand Header -->
+    <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between bg-navy-950/60">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-600 to-teal-900 border border-gold-500/40 flex items-center justify-center shadow-lg shrink-0">
+          <i data-lucide="scale" class="w-5 h-5 text-gold-500"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 id="brand-title" class="text-white font-bold text-sm leading-tight tracking-wide truncate">UUPK 27/2026</h1>
+          <p class="text-[11px] text-teal-400 font-medium truncate">Dashboard & Bank Data Naker</p>
+        </div>
+      </div>
+      <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+    </div>
+
+    <!-- Role Indicator Box in Sidebar -->
+    <div class="px-4 py-3 border-b border-slate-800 bg-slate-900/70">
+      <div id="sidebar-role-card" class="rounded-xl p-2.5 border border-slate-700 bg-slate-800/70 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div id="sidebar-role-icon" class="w-7 h-7 rounded-lg bg-slate-700 text-slate-300 flex items-center justify-center shrink-0">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </div>
+          <div class="min-w-0">
+            <div id="sidebar-role-name" class="text-xs font-bold text-white truncate">Mode Guest</div>
+            <div id="sidebar-role-desc" class="text-[10px] text-slate-400 truncate">Hanya Baca (Read-Only)</div>
+          </div>
+        </div>
+        <button id="sidebar-auth-btn" onclick="openAuthModal()" class="px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 text-[11px] font-bold transition-colors shrink-0">
+          Login
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Menu -->
+    <nav class="flex-1 overflow-y-auto py-3 px-3 space-y-1">
+      <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Modul Eksekutif</p>
+      <button onclick="switchModule('overview')" id="nav-overview" class="nav-item active w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0 text-gold-500"></i>
+        <span>1. Ringkasan Eksekutif</span>
+      </button>
+      <button onclick="switchModule('bankdata')" id="nav-bankdata" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="database" class="w-4 h-4 shrink-0 text-sky-400"></i>
+        <span class="flex-1">2. Bank Data Ketenagakerjaan</span>
+        <span id="badge-bankdata-count" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-500/20 text-sky-300">25</span>
+      </button>
+      <button onclick="switchModule('status')" id="nav-status" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="book-open-check" class="w-4 h-4 shrink-0 text-teal-400"></i>
+        <span>3. Status & Turunan UU</span>
+      </button>
+      <button onclick="switchModule('komparasi')" id="nav-komparasi" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="git-compare" class="w-4 h-4 shrink-0 text-teal-400"></i>
+        <span>4. Komparasi 3 UU Naker</span>
+      </button>
+      <button onclick="switchModule('desk')" id="nav-desk" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="shield-check" class="w-4 h-4 shrink-0 text-teal-400"></i>
+        <span>5. Desk Polri & Pengawasan</span>
+      </button>
+      <button onclick="switchModule('pidana')" id="nav-pidana" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="gavel" class="w-4 h-4 shrink-0 text-rose-400"></i>
+        <span>6. Matriks Sanksi Pidana</span>
+      </button>
+
+      <p class="px-3 pt-2 text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Alat Analisa & Simulasi</p>
+      <button onclick="switchModule('bpjs')" id="nav-bpjs" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="heart-pulse" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+        <span>7. Jaminan Sosial (BPJS)</span>
+      </button>
+      <button onclick="switchModule('k3')" id="nav-k3" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="hard-hat" class="w-4 h-4 shrink-0 text-orange-400"></i>
+        <span>8. Keselamatan Kerja (K3)</span>
+      </button>
+      <button onclick="switchModule('kasus')" id="nav-kasus" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="workflow" class="w-4 h-4 shrink-0 text-amber-400"></i>
+        <span>9. Analisa & Alur Kasus</span>
+      </button>
+      <button onclick="switchModule('simulasi')" id="nav-simulasi" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="calculator" class="w-4 h-4 shrink-0 text-teal-400"></i>
+        <span>10. Simulasi UM & Pesangon</span>
+      </button>
+      <button onclick="switchModule('timeline')" id="nav-timeline" class="nav-item w-full flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all hover:bg-slate-800/70 hover:text-white text-left">
+        <i data-lucide="calendar-clock" class="w-4 h-4 shrink-0 text-teal-400"></i>
+        <span>11. Tenggat & Checklist</span>
+      </button>
+
+      <!-- Admin-only Menu -->
+      <div class="admin-only-block pt-2">
+        <p class="px-3 text-[10px] font-semibold uppercase tracking-wider text-gold-400 mb-1">Khusus Administrator</p>
+        <button onclick="switchModule('admin')" id="nav-admin" class="nav-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-bold transition-all bg-gold-500/10 text-gold-300 border border-gold-500/30 hover:bg-gold-500/20 text-left">
+          <i data-lucide="shield-ellipsis" class="w-4 h-4 shrink-0 text-gold-400"></i>
+          <span>12. Panel Admin & GitHub</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Sidebar Footer -->
+    <div class="p-3.5 border-t border-slate-800 bg-navy-950/50 text-[11px] text-slate-400">
+      <div class="flex items-center justify-between mb-1">
+        <span class="font-semibold text-gold-400">Sumber Data:</span>
+        <span id="data-source-badge" class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-teal-300 font-semibold">JSON</span>
+      </div>
+      <p class="leading-relaxed text-[10px]">UU No. 27/2026 (LN 2026 No. 179). Efektif 28 Okt 2026.</p>
+    </div>
+  </aside>
+
+  <!-- Main Content Wrapper -->
+  <div class="lg:pl-72 min-h-screen flex flex-col">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3 shadow-sm">
+      <div class="flex items-center gap-3 min-w-0">
+        <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+        <div class="min-w-0">
+          <h2 id="header-title" class="text-sm sm:text-base font-bold text-navy-900 leading-tight truncate">Ringkasan Eksekutif (Overview & KPI)</h2>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 hidden sm:block truncate">Undang-Undang Nomor 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan & Bank Data Regulasi</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- Role Pill -->
+        <span id="header-role-pill" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+          <i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i>
+          <span class="hidden sm:inline">Mode Guest (Read-Only)</span>
+          <span class="sm:hidden">Guest</span>
+        </span>
+        <!-- Login / Logout Button -->
+        <button id="header-auth-btn" onclick="openAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 hover:bg-navy-800 text-white shadow-sm transition-colors">
+          <i data-lucide="lock" class="w-3.5 h-3.5 text-gold-400"></i>
+          <span>Login Admin</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Announcement Banner -->
+    <div id="announcement-bar" class="bg-teal-950 text-teal-100 px-4 sm:px-6 lg:px-8 py-2 text-[11px] flex items-center justify-between gap-3 border-b border-teal-800">
+      <div class="flex items-center gap-2 min-w-0">
+        <i data-lucide="megaphone" class="w-3.5 h-3.5 text-gold-400 shrink-0"></i>
+        <span id="announcement-text" class="truncate">Versi Publikasi GitHub — Mode Guest bersifat Hanya Baca (Read-Only). Login sebagai Admin untuk menambah atau memperbarui data.</span>
+      </div>
+      <span id="unsaved-indicator" class="hidden px-2 py-0.5 rounded bg-gold-500 text-navy-950 font-bold text-[10px] shrink-0">Perubahan Lokal Belum Di-export</span>
+    </div>
+
+    <!-- Dynamic Module Container -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 1: RINGKASAN EKSEKUTIF -->
+      <!-- ===================================================================== -->
+      <section id="mod-overview" class="module-section fade-in space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Norma UUPK</span>
+              <div class="w-9 h-9 rounded-xl bg-teal-700 text-white flex items-center justify-center"><i data-lucide="file-text" class="w-4 h-4"></i></div>
+            </div>
+            <div class="text-3xl font-extrabold text-navy-900">313 <span class="text-sm font-semibold text-teal-700">Pasal</span></div>
+            <p class="text-xs text-slate-500 mt-2">Berlaku efektif 28 Okt 2026 (LN 2026 No. 179; tindak lanjut Putusan MK 168/2023).</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden cursor-pointer hover:border-sky-400 transition-colors" onclick="switchModule('bankdata')">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bank Data Naker</span>
+              <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center"><i data-lucide="database" class="w-4 h-4"></i></div>
+            </div>
+            <div class="text-3xl font-extrabold text-navy-900"><span id="kpi-bankdata">25</span> <span class="text-sm font-semibold text-sky-600">Dokumen</span></div>
+            <p class="text-xs text-slate-500 mt-2">UU, PP, Permenaker, Putusan MK, Konvensi ILO & SOP (klik untuk buka).</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Mandat Turunan</span>
+              <div class="w-9 h-9 rounded-xl bg-gold-600 text-white flex items-center justify-center"><i data-lucide="layers" class="w-4 h-4"></i></div>
+            </div>
+            <div class="text-3xl font-extrabold text-navy-900"><span id="kpi-turunan">33</span> <span class="text-sm font-semibold text-gold-600">Klaster</span></div>
+            <p class="text-xs text-slate-500 mt-2">22 PP, 9 Permenaker, 1 UU Kemitraan/Platform Digital, 1 Penetapan Presiden K3.</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Ketentuan Pidana</span>
+              <div class="w-9 h-9 rounded-xl bg-rose-600 text-white flex items-center justify-center"><i data-lucide="gavel" class="w-4 h-4"></i></div>
+            </div>
+            <div class="text-3xl font-extrabold text-navy-900"><span id="kpi-pidana">31</span> <span class="text-sm font-semibold text-rose-600">Pasal</span></div>
+            <p class="text-xs text-slate-500 mt-2">Pasal 268–298; <strong>21 Pasal</strong> menyasar Pidana Korporasi denda s.d. Kat. VIII (Rp50 M).</p>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm relative overflow-hidden">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Program BPJS Wajib</span>
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i data-lucide="heart-pulse" class="w-4 h-4"></i></div>
+            </div>
+            <div class="text-3xl font-extrabold text-navy-900">6 <span class="text-sm font-semibold text-emerald-700">Program</span></div>
+            <p class="text-xs text-slate-500 mt-2">Ps 155 UUPK: JKN (BPJS Kesehatan) & JKK, JKM, JHT, JP, JKP (BPJS Naker).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="mb-3">
+              <h3 class="text-sm font-bold text-navy-900">Proporsi Mandat Peraturan Turunan (33 Klaster)</h3>
+              <p class="text-xs text-slate-500">Tenggat penetapan seluruh peraturan pelaksanaan paling lama 1 tahun (28 Okt 2027, Pasal 312)</p>
+            </div>
+            <div class="relative h-64"><canvas id="chartMandat"></canvas></div>
+          </div>
+
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+            <div class="mb-3">
+              <h3 class="text-sm font-bold text-navy-900">Distribusi Bank Data Ketenagakerjaan per Kategori</h3>
+              <p class="text-xs text-slate-500">Terhubung langsung dan otomatis ter-update saat Admin menambah/mengedit Bank Data</p>
+            </div>
+            <div class="relative h-64"><canvas id="chartBankData"></canvas></div>
+          </div>
+        </div>
+
+        <div>
+          <h3 class="text-sm font-bold text-navy-900 mb-3 flex items-center gap-2">
+            <i data-lucide="sparkles" class="w-4 h-4 text-gold-600"></i>
+            Sorotan Perubahan Paling Signifikan di UU No. 27 Tahun 2026
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-5 shadow-md border border-slate-700">
+              <h4 class="font-bold text-sm mb-2 text-gold-400">1. Pemulihan Hak Pekerja</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">Memulihkan istirahat mingguan 2 hari (pola 5 hari kerja), istirahat panjang wajib 30 hari per 5 tahun, cuti bersama tidak memotong cuti tahunan, pembatasan <em>outsourcing</em> pada jasa penunjang, serta larangan PHK sepihak tanpa putusan <em>inkracht</em>.</p>
+            </div>
+            <div class="bg-gradient-to-br from-teal-900 to-teal-800 text-white rounded-2xl p-5 shadow-md border border-teal-700">
+              <h4 class="font-bold text-sm mb-2 text-gold-400">2. Kenaikan Pesangon & Dana Cadangan</h4>
+              <p class="text-xs text-teal-100 leading-relaxed">Penghapusan faktor pengali 0,5x & 0,75x (tutup rugi/pailit naik jadi 1x, pensiun 2x). Pengusaha (non-UMK) wajib menyediakan <strong>Dana Cadangan Pesangon</strong> (Pasal 253) yang dikelola lembaga pemerintah, serta ancaman pidana jika sengaja tak bayar pesangon.</p>
+            </div>
+            <div class="bg-gradient-to-br from-slate-800 to-navy-900 text-white rounded-2xl p-5 shadow-md border border-slate-700">
+              <h4 class="font-bold text-sm mb-2 text-gold-400">3. Era Digital & Sentralisasi Pengawasan</h4>
+              <p class="text-xs text-slate-300 leading-relaxed">Payung hukum pertama bagi pekerja platform digital/kemitraan (Bab XII) & larangan penahanan ijazah. Pengawasan ketenagakerjaan ditarik ke Kementerian (100% APBN) dan diperkuat <strong>Desk Ketenagakerjaan Polri</strong> serta 15 kewenangan PPNS.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 2: BANK DATA KETENAGAKERJAAN (BARU — FULL CRUD UNTUK ADMIN) -->
+      <!-- ===================================================================== -->
+      <section id="mod-bankdata" class="module-section hidden fade-in space-y-5">
+        <!-- Header & Controls -->
+        <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-sky-100 text-sky-800">Repositori Terpusat</span>
+                <span id="bankdata-count-label" class="text-xs font-semibold text-slate-500">Menampilkan 25 dokumen</span>
+              </div>
+              <h3 class="text-base font-bold text-navy-900 mt-1">Bank Data Regulasi & Referensi Ketenagakerjaan Indonesia</h3>
+              <p class="text-xs text-slate-500">Kumpulan UU, PP, Permenaker, Putusan MK, Konvensi ILO, dan SOP Kepatuhan HRGA. Guest dapat membaca & mencari; Admin dapat menambah, mengedit, dan menghapus data.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="exportBankDataCSV()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">
+                <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-emerald-700"></i>
+                Export CSV
+              </button>
+              <button onclick="openBankDataModal()" class="admin-only items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Tambah Bank Data
+              </button>
+            </div>
+          </div>
+
+          <!-- Search & Multi-Filter -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-2.5"></i>
+              <input type="text" id="bd-search" oninput="renderBankData()" placeholder="Cari judul, nomor, pasal..." class="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none" />
+            </div>
+            <select id="bd-filter-kat" onchange="renderBankData()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+              <option value="ALL">Semua Kategori</option>
+              <option value="Regulasi Umum">Regulasi Umum</option>
+              <option value="Pengupahan">Pengupahan</option>
+              <option value="Hubungan Kerja & PKWT">Hubungan Kerja & PKWT</option>
+              <option value="K3 & SMK3">K3 & SMK3</option>
+              <option value="Jaminan Sosial BPJS">Jaminan Sosial BPJS</option>
+              <option value="PHK & Pesangon">PHK & Pesangon</option>
+              <option value="Hubungan Industrial & SP/SB">Hubungan Industrial & SP/SB</option>
+              <option value="Pengawasan & Pidana">Pengawasan & Pidana</option>
+              <option value="TKA & Alih Daya">TKA & Alih Daya</option>
+            </select>
+            <select id="bd-filter-jenis" onchange="renderBankData()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+              <option value="ALL">Semua Jenis Dokumen</option>
+              <option value="Undang-Undang">Undang-Undang</option>
+              <option value="Peraturan Pemerintah">Peraturan Pemerintah</option>
+              <option value="Peraturan Presiden">Peraturan Presiden</option>
+              <option value="Permenaker">Permenaker</option>
+              <option value="Putusan MK">Putusan MK</option>
+              <option value="Konvensi ILO">Konvensi ILO</option>
+              <option value="SOP / Template">SOP / Template</option>
+            </select>
+            <select id="bd-filter-status" onchange="renderBankData()" class="px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+              <option value="ALL">Semua Status</option>
+              <option value="Berlaku">Berlaku</option>
+              <option value="Berlaku Sementara">Berlaku Sementara</option>
+              <option value="Acuan">Acuan</option>
+              <option value="Dicabut">Dicabut</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Bank Data Cards Grid -->
+        <div id="bankdata-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 3: STATUS HUKUM & PERATURAN TURUNAN -->
+      <!-- ===================================================================== -->
+      <section id="mod-status" class="module-section hidden fade-in space-y-6">
+        <!-- Tabel 1: Status Regulasi -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">1. Status Keberlakuan Regulasi Ketenagakerjaan</h3>
+              <p class="text-xs text-slate-500">Filter berdasarkan status keberlakuan atau cari kata kunci regulasi</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input type="text" id="search-regulasi" oninput="renderRegulasiTable()" placeholder="Cari regulasi..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none w-44" />
+              <select id="filter-status-regulasi" onchange="renderRegulasiTable()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+                <option value="ALL">Semua Status</option>
+                <option value="Berlaku">Berlaku</option>
+                <option value="Berlaku Sementara">Berlaku Sementara</option>
+                <option value="Terdampak / Transisi">Terdampak / Transisi</option>
+                <option value="Dicabut Sebagian">Dicabut Sebagian</option>
+                <option value="Dicabut Seluruhnya">Dicabut Seluruhnya</option>
+                <option value="Acuan Terkait">Acuan Terkait</option>
+                <option value="Standar Internasional">Standar Internasional</option>
+              </select>
+              <button onclick="openRegulasiModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-navy-900 text-white uppercase tracking-wider text-[11px]">
+                  <th class="py-3 px-4 w-12 text-center">No</th>
+                  <th class="py-3 px-4 w-64">Regulasi / Undang-Undang</th>
+                  <th class="py-3 px-4 w-40 text-center">Status</th>
+                  <th class="py-3 px-4">Keterangan & Implikasi Hukum</th>
+                  <th class="py-3 px-3 w-24 text-center admin-only-cell">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-regulasi" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Tabel 2: Mandat Peraturan Turunan -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">2. Matriks Mandat Peraturan Turunan UU No. 27 Tahun 2026</h3>
+              <p class="text-xs text-slate-500">Tenggat penetapan: 28 Oktober 2027 (Pasal 312)</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input type="text" id="search-turunan" oninput="renderTurunanTable()" placeholder="Cari klaster/pasal..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none w-44" />
+              <select id="filter-jenis-turunan" onchange="renderTurunanTable()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+                <option value="ALL">Semua Jenis</option>
+                <option value="PP">Peraturan Pemerintah (PP)</option>
+                <option value="Permenaker">Permenaker</option>
+                <option value="UU Tersendiri">UU Tersendiri</option>
+                <option value="Penetapan Presiden">Penetapan Presiden</option>
+              </select>
+              <button onclick="openTurunanModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-700 hover:bg-teal-800 text-white">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-teal-900 text-white uppercase tracking-wider text-[11px]">
+                  <th class="py-3 px-4 w-56">Klaster & Pasal Mandat</th>
+                  <th class="py-3 px-4 w-36 text-center">Jenis Turunan</th>
+                  <th class="py-3 px-4 w-56">Acuan Eksisting (Pasal 310)</th>
+                  <th class="py-3 px-4">Fokus Materi Pengaturan</th>
+                  <th class="py-3 px-3 w-24 text-center admin-only-cell">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-turunan" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 4: KOMPARASI 3 UU KETENAGAKERJAAN -->
+      <!-- ===================================================================== -->
+      <section id="mod-komparasi" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Perbandingan 15 Aspek Kunci: UU 13/2003 vs UU 6/2023 vs UU 27/2026</h3>
+              <p class="text-xs text-slate-500">Evolusi norma dari era UUTK, UUCK (Cipta Kerja), hingga UUPK 2026</p>
+            </div>
+            <input type="text" id="search-komparasi" oninput="renderKomparasiTable()" placeholder="Cari aspek (mis. PKWT, PHK, Pesangon)..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none w-full sm:w-64" />
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-navy-900 text-white uppercase tracking-wider text-[11px]">
+                  <th class="py-3 px-4 w-44">Aspek Pengaturan</th>
+                  <th class="py-3 px-4 bg-slate-800">UU No. 13/2003 (Dicabut)</th>
+                  <th class="py-3 px-4 bg-slate-700">UU No. 6/2023 (Klaster Dicabut)</th>
+                  <th class="py-3 px-4 bg-teal-900 text-gold-400">UU No. 27/2026 (Berlaku)</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-komparasi" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 5: DESK KETENAGAKERJAAN POLRI & PENGAWASAN -->
+      <!-- ===================================================================== -->
+      <section id="mod-desk" class="module-section hidden fade-in space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-teal-900 text-gold-400 flex items-center justify-center"><i data-lucide="building-2" class="w-5 h-5"></i></div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Pasal 257–266 & 302–303 UUPK</span>
+                <h3 class="text-sm font-bold text-navy-900">Sentralisasi Pengawasan Ketenagakerjaan</h3>
+              </div>
+            </div>
+            <ul class="space-y-2.5 text-xs text-slate-700">
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Unit Kerja Tersendiri di Kementerian:</strong> Berkedudukan di pusat & daerah, dengan pembiayaan <strong>100% APBN</strong> (Pasal 258).</li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Masa Transisi 2 Tahun:</strong> Pengawas Naker Pemda Provinsi wajib dialihkan menjadi ASN Kementerian paling lama <strong>28 Oktober 2028</strong> (Pasal 302–303).</li>
+              <li class="p-3 rounded-xl bg-slate-50 border border-slate-100"><strong>Komite Pengawasan & DPR RI:</strong> Diperkuat Komite Pengawasan Naker (tripartit di bawah Menteri, Ps 265) dan pengawasan eksternal DPR RI (Ps 266).</li>
+              <li class="p-3 rounded-xl bg-amber-50 border border-amber-200"><strong>Pengawasan Berbasis Risiko & Data:</strong> Setiap provinsi wajib menyusun profil risiko perusahaan, riwayat pelanggaran, kecelakaan kerja, & kerentanan pekerja.</li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white rounded-2xl p-6 shadow-md border border-slate-700 space-y-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gold-500/20 border border-gold-400/40 text-gold-400 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Pasal 267 ayat (2) & (5) UUPK</span>
+                <h3 class="text-sm font-bold text-white">Desk Ketenagakerjaan Polri</h3>
+              </div>
+            </div>
+            <div class="space-y-2.5 text-xs text-slate-200">
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700"><strong class="text-gold-400 block mb-0.5">Kedudukan Kelembagaan</strong>Unit/fungsi khusus di lingkungan Kepolisian Negara Republik Indonesia pada <strong>tingkat pusat</strong> yang menangani penyidikan tindak pidana ketenagakerjaan.</div>
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700"><strong class="text-teal-300 block mb-0.5">Peran Koordinasi & Pengawasan (Korwas)</strong>Menjadi unsur koordinasi dan pengawasan terhadap pelaksanaan penyidikan oleh <strong>PPNS Pengawas Ketenagakerjaan</strong> sesuai hukum acara pidana (KUHAP).</div>
+              <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700"><strong class="text-emerald-300 block mb-0.5">Sinergi Penegakan Hukum</strong>Memperkuat daya paksa penindakan pelanggaran norma berat termasuk <strong>pidana korporasi</strong> (Pasal 268–298).</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">15 Kewenangan PPNS Pengawas Ketenagakerjaan (Pasal 267 ayat 3)</h3>
+              <p class="text-xs text-slate-500">Diperluas drastis dibanding 6 pokok kewenangan dalam Pasal 182 UU No. 13/2003</p>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="filterPPNS('ALL')" id="ppns-btn-ALL" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white">Semua (15)</button>
+              <button onclick="filterPPNS('BARU')" id="ppns-btn-BARU" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Baru (9)</button>
+              <button onclick="filterPPNS('LAMA')" id="ppns-btn-LAMA" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200">Diperkuat (6)</button>
+            </div>
+          </div>
+          <div id="grid-ppns" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 6: MATRIKS SANKSI PIDANA -->
+      <!-- ===================================================================== -->
+      <section id="mod-pidana" class="module-section hidden fade-in space-y-6">
+        <div class="bg-navy-900 text-white rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="font-bold text-gold-400 flex items-center gap-2"><i data-lucide="coins" class="w-4 h-4"></i><span>Referensi Denda Pasal 79 KUHP (UU 1/2023):</span></div>
+          <div class="flex flex-wrap gap-2 text-[11px]">
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Kat. II: <strong>Rp10 Jt</strong></span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Kat. III: <strong>Rp50 Jt</strong></span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Kat. IV: <strong>Rp200 Jt</strong></span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Kat. V: <strong>Rp500 Jt</strong></span>
+            <span class="px-2 py-0.5 rounded bg-teal-900 border border-teal-700">Kat. VI: <strong>Rp2 M</strong></span>
+            <span class="px-2 py-0.5 rounded bg-amber-900/70 border border-amber-700">Kat. VII: <strong>Rp5 M</strong></span>
+            <span class="px-2 py-0.5 rounded bg-rose-900/80 border border-rose-700">Kat. VIII: <strong>Rp50 M</strong></span>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Matriks Lengkap Ketentuan Pidana (Pasal 268 – 298)</h3>
+              <p id="pidana-count" class="text-xs text-slate-500">Menampilkan 31 pasal</p>
+            </div>
+            <div class="flex flex-wrap gap-2 items-center">
+              <input type="text" id="search-pidana" oninput="renderPidanaTable()" placeholder="Cari pasal / pelanggaran..." class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none w-44" />
+              <select id="filter-korp" onchange="renderPidanaTable()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+                <option value="ALL">Semua Subjek</option>
+                <option value="YA">Menyasar Korporasi</option>
+                <option value="TIDAK">Hanya Perseorangan</option>
+              </select>
+              <select id="filter-kat" onchange="renderPidanaTable()" class="px-3 py-1.5 text-xs rounded-lg border border-slate-300 bg-white focus:ring-2 focus:ring-teal-600 outline-none">
+                <option value="ALL">Semua Kategori Denda</option>
+                <option value="II">Kat. II</option><option value="III">Kat. III</option><option value="IV">Kat. IV</option>
+                <option value="V">Kat. V</option><option value="VI">Kat. VI</option><option value="VII">Kat. VII</option><option value="VIII">Kat. VIII</option>
+              </select>
+              <button onclick="openPidanaModal()" class="admin-only items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-700 hover:bg-rose-800 text-white">
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+              </button>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-navy-900 text-white uppercase tracking-wider text-[11px]">
+                  <th class="py-3 px-4 w-24">Pasal</th>
+                  <th class="py-3 px-4 w-40">Subjek Hukum</th>
+                  <th class="py-3 px-4">Perbuatan yang Dipidana</th>
+                  <th class="py-3 px-4 w-44">Ancaman Perseorangan</th>
+                  <th class="py-3 px-4 w-44 bg-rose-950">Pidana Korporasi</th>
+                  <th class="py-3 px-3 w-24 text-center admin-only-cell">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-pidana" class="divide-y divide-slate-200 text-slate-700"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 7: JAMINAN SOSIAL (BPJS) -->
+      <!-- ===================================================================== -->
+      <section id="mod-bpjs" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Pasal 155–162 UU No. 27 Tahun 2026</span>
+              <h3 class="text-base font-bold text-navy-900">6 Program Jaminan Sosial Wajib (BPJS Kesehatan & BPJS Ketenagakerjaan)</h3>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 w-fit">Wajib Didaftarkan Pemberi Kerja</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-emerald-900">1. JKN (BPJS Kesehatan)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-700 text-white">4% / 1%</span></div><p class="text-xs text-slate-600">Batas atas upah acuan: <strong>Rp12.000.000</strong>.</p></div>
+            <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-teal-900">2. JKK (Kecelakaan Kerja)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-700 text-white">0,24%–1,74%</span></div><p class="text-xs text-slate-600">Ditanggung <strong>100% Perusahaan</strong> sesuai tingkat risiko.</p></div>
+            <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-teal-900">3. JKM (Jaminan Kematian)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-700 text-white">0,30% Persh</span></div><p class="text-xs text-slate-600">Santunan kematian bukan kecelakaan kerja. <strong>100% Perusahaan</strong>.</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-navy-900">4. JHT (Jaminan Hari Tua)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-navy-800 text-white">3,7% / 2%</span></div><p class="text-xs text-slate-600">Tabungan jangka panjang dibayarkan saat pensiun/PHK/berhenti.</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-navy-900">5. JP (Jaminan Pensiun)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-navy-800 text-white">2% / 1%</span></div><p class="text-xs text-slate-600">Batas atas upah JP acuan estimasi: <strong>Rp10.547.400</strong>.</p></div>
+            <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200"><div class="flex justify-between mb-1"><span class="text-xs font-bold text-amber-900">6. JKP (Kehilangan Kerja)</span><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold-600 text-white">Rekomposisi</span></div><p class="text-xs text-slate-600">Rekomposisi JKK/JKM 0,24% + Pemerintah 0,22% (Ps 157–162).</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-teal-900 text-white">
+            <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="calculator" class="w-4 h-4 text-gold-400"></i> Kalkulator Simulasi Iuran BPJS Kesehatan & BPJS Ketenagakerjaan</h3>
+          </div>
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 space-y-4">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Upah Bulanan (Rp)</label>
+                <input type="number" id="bpjs-wage" value="8000000" step="100000" min="0" oninput="calcBPJS()" class="w-full px-3 py-2.5 text-sm font-bold rounded-lg border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Risiko Lingkungan Kerja (JKK)</label>
+                <select id="bpjs-jkk" onchange="calcBPJS()" class="w-full px-3 py-2.5 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                  <option value="0.24">Tingkat I — Sangat Rendah (0,24%)</option>
+                  <option value="0.54" selected>Tingkat II — Rendah (0,54%)</option>
+                  <option value="0.89">Tingkat III — Sedang (0,89%) — Manufaktur</option>
+                  <option value="1.27">Tingkat IV — Tinggi (1,27%)</option>
+                  <option value="1.74">Tingkat V — Sangat Tinggi (1,74%)</option>
+                </select>
+              </div>
+              <div class="p-4 rounded-xl bg-navy-900 text-white space-y-2">
+                <div class="flex justify-between"><span class="text-xs text-slate-300">Beban Perusahaan / Bln</span><span id="bpjs-tot-comp" class="text-sm font-extrabold text-teal-400">Rp0</span></div>
+                <div class="flex justify-between"><span class="text-xs text-slate-300">Potongan Pekerja / Bln</span><span id="bpjs-tot-emp" class="text-sm font-extrabold text-gold-400">Rp0</span></div>
+                <div class="border-t border-slate-700 pt-2 flex justify-between"><span class="text-xs font-bold">Total Setoran / Bln</span><span id="bpjs-tot-all" class="text-base font-extrabold">Rp0</span></div>
+              </div>
+            </div>
+            <div class="lg:col-span-8 overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-100 text-navy-900 uppercase tracking-wider text-[11px]">
+                    <th class="py-2.5 px-3">Program BPJS</th><th class="py-2.5 px-3">Dasar Upah</th>
+                    <th class="py-2.5 px-3 text-right">Perusahaan</th><th class="py-2.5 px-3 text-right">Pekerja</th><th class="py-2.5 px-3 text-right">Subtotal</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-bpjs-calc" class="divide-y divide-slate-200 text-slate-700"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 8: KESELAMATAN KERJA (K3 & SMK3) -->
+      <!-- ===================================================================== -->
+      <section id="mod-k3" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-navy-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="hard-hat" class="w-4 h-4 text-gold-400"></i> Simulator Kewajiban SMK3 & Audit 7 Standar Minimal K3 (Pasal 130)</h3>
+              <p class="text-[11px] text-slate-300">Acuan Sementara: PP 50/2012 & UU 1/1970 • Nomenklatur P2K3 kini disebut Komite K3 (Ps 131, 307)</p>
+            </div>
+          </div>
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+                <h4 class="text-xs font-bold text-navy-900 uppercase">1. Cek Status Wajib SMK3 (Pasal 130 Ayat 3)</h4>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Jumlah Pekerja di Perusahaan</label>
+                  <input type="number" id="k3-emp" value="120" min="1" oninput="evalK3Status()" class="w-full px-3 py-2 text-sm font-bold rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Tingkat Risiko Operasional</label>
+                  <select id="k3-risk" onchange="evalK3Status()" class="w-full px-3 py-2 text-xs font-semibold rounded-lg border border-slate-300 bg-white">
+                    <option value="RENDAH">Rendah (Perkantoran)</option>
+                    <option value="SEDANG">Sedang (Pergudangan / Manufaktur Ringan)</option>
+                    <option value="TINGGI" selected>Tinggi (Konstruksi / Tambang / Kimia / Alat Berat)</option>
+                  </select>
+                </div>
+                <div id="k3-status-box" class="p-3.5 rounded-xl border text-xs"></div>
+              </div>
+            </div>
+            <div class="lg:col-span-7 space-y-4">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-navy-900 uppercase">2. Audit Interaktif 7 Kewajiban Minimal K3</h4>
+                <span id="k3-score-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-900">0 / 7</span>
+              </div>
+              <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden"><div id="k3-score-bar" class="h-full bg-teal-600 transition-all" style="width: 0%"></div></div>
+              <div id="k3-audit-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 9: ANALISA & ALUR KASUS -->
+      <!-- ===================================================================== -->
+      <section id="mod-kasus" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-navy-900 text-white">
+            <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="compass" class="w-4 h-4 text-gold-400"></i> Simulator Diagnosa Kasus Ketenagakerjaan (Decision Wizard)</h3>
+            <p class="text-[11px] text-slate-300">Pilih skenario kasus nyata untuk melihat klasifikasi jalur hukum, pasal rujukan, bukti wajib, & langkah konkret</p>
+          </div>
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-4 space-y-2" id="kasus-selector"></div>
+            <div class="lg:col-span-8 bg-slate-50 rounded-2xl p-5 border border-slate-200 space-y-4" id="kasus-output"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 10: SIMULASI UM 2027 & DANA CADANGAN PESANGON -->
+      <!-- ===================================================================== -->
+      <section id="mod-simulasi" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="trending-up" class="w-4 h-4 text-gold-400"></i> Kalkulator 1: Simulasi Penetapan Upah Minimum 2027</h3>
+              <p class="text-[11px] text-slate-300">Formula PP No. 49/2025 & Indeks Tertentu α (0,50–1,00) Pasal 139 UU No. 27/2026</p>
+            </div>
+          </div>
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-6 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">UM 2026 (Rp)</label><input type="number" id="um-2026" value="4500000" step="50000" oninput="calcUM()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Survei KHL BPS (Rp)</label><input type="number" id="um-khl" value="4750000" step="50000" oninput="calcUM()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Inflasi YoY (%)</label><input type="number" id="um-inflasi" value="3.23" step="0.01" oninput="calcUM()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Pertumbuhan Ekonomi (%)</label><input type="number" id="um-pe" value="5.47" step="0.01" oninput="calcUM()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+              </div>
+              <div class="p-4 rounded-xl bg-amber-50 border border-amber-200">
+                <div class="flex justify-between mb-1"><label class="text-xs font-bold text-navy-900">Indeks Tertentu (α)</label><span id="um-alpha-val" class="px-2 py-0.5 rounded bg-gold-600 text-white text-xs font-bold">0.75</span></div>
+                <input type="range" id="um-alpha" min="0.50" max="1.00" step="0.05" value="0.75" oninput="calcUM()" class="w-full accent-teal-700" />
+              </div>
+            </div>
+            <div class="lg:col-span-6 bg-slate-50 rounded-xl p-5 border border-slate-200 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-[11px] text-slate-500">Kenaikan (%)</div><div id="out-um-pct" class="text-xl font-extrabold text-teal-700">7,33%</div></div>
+                <div class="bg-white p-3 rounded-xl border border-slate-200"><div class="text-[11px] text-slate-500">Penyesuaian (Rp)</div><div id="out-um-adj" class="text-xl font-extrabold text-navy-900">Rp329.963</div></div>
+              </div>
+              <div class="bg-teal-900 text-white p-4 rounded-xl">
+                <div class="flex justify-between text-xs"><span class="text-teal-200">Proyeksi Formula</span><span id="out-um-formula" class="font-bold">Rp4.829.963</span></div>
+                <div class="border-t border-teal-700 my-2"></div>
+                <div class="flex justify-between items-center"><span class="text-xs text-gold-400 font-bold">Rekomendasi Tertinggi</span><span id="out-um-final" class="text-xl font-extrabold text-gold-400">Rp4.829.963</span></div>
+                <p id="out-um-note" class="text-[11px] text-teal-200 mt-1"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-6 py-4 bg-teal-900 text-white">
+            <h3 class="text-sm font-bold flex items-center gap-2"><i data-lucide="piggy-bank" class="w-4 h-4 text-gold-400"></i> Kalkulator 2: Simulasi Dana Cadangan Pesangon (Pasal 253)</h3>
+          </div>
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="grid grid-cols-2 gap-3">
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Karyawan PKWTT</label><input type="number" id="dcp-emp" value="150" min="1" oninput="calcDCP()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+                <div><label class="block text-xs font-semibold text-slate-700 mb-1">Rata-rata Upah (Rp)</label><input type="number" id="dcp-wage" value="8500000" step="100000" oninput="calcDCP()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" /></div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-teal-50 border border-teal-200">
+                <div class="flex justify-between mb-1"><label class="text-xs font-bold">Akrual Bulanan (% Payroll)</label><span id="dcp-pct-val" class="px-2 py-0.5 rounded bg-teal-700 text-white text-xs font-bold">2,0%</span></div>
+                <input type="range" id="dcp-pct" min="1.0" max="5.0" step="0.5" value="2.0" oninput="calcDCP()" class="w-full accent-teal-700" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-navy-900 mb-1">Skenario Uji Pencairan PHK Tahun I (Rp)</label>
+                <input type="number" id="dcp-phk" value="233000000" step="5000000" oninput="calcDCP()" class="w-full px-3 py-2 text-sm font-semibold rounded-lg border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-slate-100"><div class="text-[10px] text-slate-500 uppercase font-bold">Payroll / Bln</div><div id="out-dcp-payroll" class="text-xs font-extrabold text-navy-900">Rp0</div></div>
+                <div class="p-3 rounded-xl bg-amber-50"><div class="text-[10px] text-amber-800 uppercase font-bold">Setoran / Bln</div><div id="out-dcp-monthly" class="text-xs font-extrabold text-amber-900">Rp0</div></div>
+              </div>
+            </div>
+            <div class="lg:col-span-7 flex flex-col space-y-4">
+              <div id="out-dcp-solvency" class="p-4 rounded-xl border flex justify-between items-center bg-emerald-50 border-emerald-200 text-emerald-900">
+                <div><div class="text-xs font-bold uppercase">Status Solvensi Tahun I</div><p id="out-dcp-solvency-desc" class="text-xs"></p></div>
+                <div class="text-right"><div class="text-[10px] uppercase">Sisa Saldo</div><div id="out-dcp-sisa" class="text-lg font-extrabold">Rp0</div></div>
+              </div>
+              <div class="relative flex-1 min-h-[220px] bg-slate-50 rounded-xl p-4 border border-slate-200"><canvas id="chartDCP"></canvas></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 11: TIMELINE & CHECKLIST -->
+      <!-- ===================================================================== -->
+      <section id="mod-timeline" class="module-section hidden fade-in space-y-6">
+        <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-navy-900 mb-4 flex items-center gap-2"><i data-lucide="calendar-clock" class="w-4 h-4 text-teal-700"></i> Timeline Kronologis Tenggat Kepatuhan UU No. 27 Tahun 2026</h3>
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+            <div class="p-4 rounded-xl bg-teal-900 text-white"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-gold-500 text-navy-950">28 Okt 2026</span><h4 class="text-xs font-bold mt-2">UUPK Berlaku</h4><p class="text-[11px] text-teal-100 mt-1">UU 13/2003 & Klaster Naker UU 6/2023 dicabut.</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-100 text-teal-800">21 & 25 Nov 2026</span><h4 class="text-xs font-bold text-navy-900 mt-2">Penetapan UM 2027</h4><p class="text-[11px] text-slate-600 mt-1">UMP 21 Nov & UMK 25 Nov.</p></div>
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">1 Jan 2027</span><h4 class="text-xs font-bold text-navy-900 mt-2">Berlaku UM 2027</h4><p class="text-[11px] text-slate-600 mt-1">Upah Minimum 2027 efektif berlaku.</p></div>
+            <div class="p-4 rounded-xl bg-amber-50 border border-amber-200"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">28 Okt 2027</span><h4 class="text-xs font-bold text-navy-900 mt-2">Tenggat PP & Alih Daya</h4><p class="text-[11px] text-slate-700 mt-1">Batas terbit seluruh PP (Ps 312).</p></div>
+            <div class="p-4 rounded-xl bg-rose-50 border border-rose-200"><span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-200 text-rose-900">28 Okt 2028</span><h4 class="text-xs font-bold text-navy-900 mt-2">Transisi Pengawas</h4><p class="text-[11px] text-slate-700 mt-1">Pengawas Provinsi beralih ke Kementerian.</p></div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-5 border-b border-slate-200 bg-slate-50/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-sm font-bold text-navy-900">Tracker Kesiapan 17 Kategori Checklist Kepatuhan HRGA (146 Butir)</h3>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="setAllChecklist(true)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white">Tandai Semua Siap</button>
+              <button onclick="setAllChecklist(false)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-200 text-slate-700">Reset</button>
+            </div>
+          </div>
+          <div class="p-5 bg-navy-900 text-white grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+            <div class="md:col-span-8">
+              <div class="flex justify-between text-xs font-semibold mb-1.5"><span>Progres Kesiapan</span><span id="chk-pct-label" class="text-gold-400">0%</span></div>
+              <div class="w-full h-3 bg-slate-700 rounded-full overflow-hidden"><div id="chk-bar" class="h-full bg-gradient-to-r from-teal-500 to-gold-500" style="width: 0%"></div></div>
+            </div>
+            <div class="md:col-span-4 flex justify-end gap-5 text-xs">
+              <div class="text-center"><div class="text-slate-400 text-[10px]">Prioritas Tinggi</div><div id="chk-high-label" class="font-extrabold text-teal-400">0 / 70</div></div>
+              <div class="text-center"><div class="text-slate-400 text-[10px]">Kategori Siap</div><div id="chk-cat-label" class="font-extrabold text-gold-400">0 / 17</div></div>
+            </div>
+          </div>
+          <div id="grid-checklist" class="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- ===================================================================== -->
+      <!-- MODUL 12: PANEL ADMIN & SINKRONISASI GOOGLE SHEETS + GITHUB -->
+      <section id="mod-admin" class="module-section hidden fade-in space-y-6">
+        <div class="bg-gradient-to-r from-navy-900 to-teal-900 text-white rounded-2xl p-6 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-gold-500 text-navy-950">Mode Administrator Aktif — v2 Cloud Sync</span>
+            <h3 class="text-lg font-extrabold mt-2">Panel Kontrol Admin, Google Sheets Real-Time & GitHub</h3>
+            <p class="text-xs text-teal-100 mt-1 max-w-2xl">
+              Hubungkan aplikasi ke <strong>Google Apps Script (Code.gs)</strong> agar setiap perubahan Admin otomatis tersimpan ke <strong>Google Sheets</strong> dan langsung tampil real-time di layar seluruh <strong>Guest</strong> tanpa perlu unggah ulang JSON ke GitHub.
+            </p>
+          </div>
+          <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shrink-0 flex items-center gap-2 self-start md:self-center">
+            <i data-lucide="log-out" class="w-4 h-4"></i> Keluar ke Mode Guest
+          </button>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Bank Data Naker</div><div id="adm-stat-bd" class="text-2xl font-extrabold text-sky-700 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Status Regulasi</div><div id="adm-stat-reg" class="text-2xl font-extrabold text-teal-700 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Mandat Turunan</div><div id="adm-stat-tur" class="text-2xl font-extrabold text-amber-600 mt-1">0</div></div>
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm"><div class="text-xs text-slate-500">Pasal Pidana</div><div id="adm-stat-pid" class="text-2xl font-extrabold text-rose-700 mt-1">0</div></div>
+        </div>
+
+        <!-- Card Khusus: Koneksi Real-Time Google Apps Script + Google Sheets -->
+        <div class="bg-white rounded-2xl p-6 border-2 border-teal-600/30 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+                <i data-lucide="sheet" class="w-4 h-4"></i>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-navy-900">Koneksi Backend Real-Time (Google Apps Script + Google Sheets)</h4>
+                <p class="text-[11px] text-slate-500">Tempel URL Web App hasil deploy <code>gas/Code.gs</code> (berakhiran <code>/exec</code>)</p>
+              </div>
+            </div>
+            <span id="gas-status-pill" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 w-fit">Belum Terhubung (Mode Lokal)</span>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="flex flex-col sm:flex-row gap-2">
+              <input type="url" id="cfg-gas-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none font-mono text-[11px]" />
+              <button onclick="saveAndTestGasUrl()" class="px-4 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold shrink-0 inline-flex items-center justify-center gap-1.5">
+                <i data-lucide="plug-zap" class="w-4 h-4"></i> Simpan & Tes Koneksi
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+              <button onclick="pushAllToSheets()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold shadow-sm">
+                <i data-lucide="cloud-upload" class="w-4 h-4"></i> Push Data Awal ke Sheets
+              </button>
+              <button onclick="pullFromSheets()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-sky-700 hover:bg-sky-800 text-white font-bold shadow-sm">
+                <i data-lucide="cloud-download" class="w-4 h-4"></i> Tarik Data dari Sheets
+              </button>
+              <button onclick="disconnectGasUrl()" class="flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200">
+                <i data-lucide="unlink" class="w-4 h-4"></i> Putus Koneksi Lokal
+              </button>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-teal-50/70 border border-teal-200 text-[11px] text-teal-950 leading-relaxed">
+              <strong>Penting agar seluruh Guest otomatis terhubung ke Google Sheets:</strong> Setelah URL Web App teruji berhasil, klik <strong>Unduh uupk-data.json</strong> di bawah lalu unggah <strong>1 kali saja</strong> ke folder <code>data/</code> di repository GitHub Anda. Setelah itu, semua editan Admin selanjutnya otomatis tampil real-time di layar Guest tanpa perlu upload ke GitHub lagi.
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Publikasi & Backup JSON -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h4 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+              <i data-lucide="github" class="w-4 h-4 text-navy-900"></i>
+              Backup, Export & Sinkron File GitHub
+            </h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Unduh salinan lengkap database (termasuk URL GAS) sebagai cadangan atau untuk memperbarui file <code>data/uupk-data.json</code> di GitHub.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button onclick="downloadMasterJSON()" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="download" class="w-4 h-4"></i> Unduh uupk-data.json
+              </button>
+              <label class="cursor-pointer flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-xs font-bold shadow-sm">
+                <i data-lucide="upload" class="w-4 h-4 text-gold-400"></i> Import JSON Cadangan
+                <input type="file" accept=".json" onchange="importMasterJSON(event)" class="hidden" />
+              </label>
+              <button onclick="exportBankDataCSV()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-bold">
+                <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Bank Data (CSV)
+              </button>
+              <button onclick="resetAllData()" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold">
+                <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset ke Data Bawaan
+              </button>
+            </div>
+          </div>
+
+          <!-- Pengaturan Aplikasi & Kredensial Admin -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
+            <h4 class="text-sm font-bold text-navy-900 flex items-center gap-2">
+              <i data-lucide="settings" class="w-4 h-4 text-teal-700"></i>
+              Pengaturan Identitas & Kredensial Admin
+            </h4>
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Judul Aplikasi / Instansi</label>
+                <input type="text" id="cfg-title" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Teks Banner Pengumuman untuk Guest</label>
+                <input type="text" id="cfg-announcement" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+              </div>
+              <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Username Admin</label>
+                  <input type="text" id="cfg-user" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Password Admin Baru</label>
+                  <input type="password" id="cfg-pass" placeholder="(Kosongkan jika tetap)" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+                </div>
+              </div>
+              <button onclick="saveAdminSettings()" class="w-full py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold shadow-sm">
+                Simpan Pengaturan (Otomatis Sync ke Sheets)
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS (LOGIN ADMIN, DETAIL BANK DATA, CRUD BANK DATA, CRUD REGULASI) -->
+  <!-- ======================================================================= -->
+
+  <!-- Modal Login Admin -->
+  <div id="modal-auth" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center"><i data-lucide="shield" class="w-4 h-4"></i></div>
+          <div>
+            <h3 class="text-sm font-bold text-navy-900">Login Panel Administrator</h3>
+            <p class="text-[11px] text-slate-500">Masuk untuk membuka akses tambah, edit, & hapus data</p>
+          </div>
+        </div>
+        <button onclick="closeModal('modal-auth')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Username</label>
+          <input type="text" id="login-user" required placeholder="admin" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none" />
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Password</label>
+          <input type="password" id="login-pass" required placeholder="••••••••" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-teal-600 outline-none" />
+        </div>
+        <p id="login-error" class="hidden text-rose-600 font-semibold"></p>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900">
+          <strong>Kredensial Bawaan:</strong> Username <code>admin</code> • Password <code>admin2026</code> (dapat diubah di Panel Admin).
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-auth')" class="flex-1 py-2.5 rounded-xl bg-slate-100 text-slate-700 font-semibold">Batal (Tetap Guest)</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold shadow-sm">Masuk Admin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Detail Bank Data (Bisa dilihat Guest & Admin) -->
+  <div id="modal-bd-detail" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+        <div>
+          <div id="bdd-badges" class="flex flex-wrap gap-1.5 mb-2"></div>
+          <h3 id="bdd-title" class="text-base font-extrabold text-navy-900"></h3>
+        </div>
+        <button onclick="closeModal('modal-bd-detail')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-[10px] font-bold uppercase text-slate-500 mb-1">Ringkasan Substansi</div>
+          <p id="bdd-ringkasan" class="text-slate-700 leading-relaxed"></p>
+        </div>
+        <div class="p-4 rounded-xl bg-teal-50/70 border border-teal-200">
+          <div class="text-[10px] font-bold uppercase text-teal-800 mb-1">Pasal Kunci & Poin Penting HR/Legal</div>
+          <p id="bdd-pasal" class="text-teal-950 leading-relaxed font-medium"></p>
+        </div>
+        <div class="flex items-center justify-between pt-2">
+          <span id="bdd-meta" class="text-[11px] text-slate-500"></span>
+          <a id="bdd-link" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold">
+            <i data-lucide="external-link" class="w-3.5 h-3.5 text-gold-400"></i> Buka Referensi
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Tambah/Edit Bank Data (Admin Only) -->
+  <div id="modal-bd-form" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 shadow-2xl border border-slate-200 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="bdf-title" class="text-sm font-bold text-navy-900">Tambah Dokumen Bank Data Ketenagakerjaan</h3>
+        <button onclick="closeModal('modal-bd-form')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form onsubmit="saveBankDataForm(event)" class="space-y-3 text-xs">
+        <input type="hidden" id="bdf-id" />
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Judul Dokumen / Regulasi *</label>
+          <input type="text" id="bdf-judul" required class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold text-slate-700 mb-1">Nomor Singkat *</label><input type="text" id="bdf-nomor" required placeholder="cth: PP 49/2025" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="block font-semibold text-slate-700 mb-1">Tahun *</label><input type="number" id="bdf-tahun" required value="2026" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Jenis</label>
+            <select id="bdf-jenis" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+              <option>Undang-Undang</option><option>Peraturan Pemerintah</option><option>Peraturan Presiden</option>
+              <option>Permenaker</option><option>Putusan MK</option><option>Konvensi ILO</option><option>SOP / Template</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+            <select id="bdf-kategori" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+              <option>Regulasi Umum</option><option>Pengupahan</option><option>Hubungan Kerja & PKWT</option>
+              <option>K3 & SMK3</option><option>Jaminan Sosial BPJS</option><option>PHK & Pesangon</option>
+              <option>Hubungan Industrial & SP/SB</option><option>Pengawasan & Pidana</option><option>TKA & Alih Daya</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Status</label>
+            <select id="bdf-status" class="w-full px-2.5 py-2 rounded-lg border border-slate-300 bg-white">
+              <option>Berlaku</option><option>Berlaku Sementara</option><option>Acuan</option><option>Dicabut</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Ringkasan Isi *</label>
+          <textarea id="bdf-ringkasan" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Pasal Kunci / Catatan HR & Legal</label>
+          <textarea id="bdf-pasal" rows="2" class="w-full px-3 py-2 rounded-lg border border-slate-300"></textarea>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1">Tautan Dokumen (URL JDIH / Google Drive / PDF)</label>
+          <input type="text" id="bdf-link" placeholder="https://jdih.kemnaker.go.id/..." class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-bd-form')" class="flex-1 py-2.5 rounded-xl bg-slate-100 font-semibold">Batal</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold">Simpan Dokumen</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Universal Edit Regulasi / Turunan / Pidana (Admin Only) -->
+  <div id="modal-generic-form" class="fixed inset-0 z-50 bg-navy-950/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="gf-title" class="text-sm font-bold text-navy-900">Edit Data</h3>
+        <button onclick="closeModal('modal-generic-form')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <form id="gf-form" onsubmit="saveGenericForm(event)" class="space-y-3 text-xs"></form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-navy-900 text-white px-4 py-3 rounded-xl shadow-xl border border-teal-500/40 text-xs font-semibold flex items-center gap-2">
+    <i data-lucide="check-circle-2" class="w-4 h-4 text-teal-400"></i>
+    <span id="toast-msg">Berhasil disimpan</span>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ENGINE (RBAC ADMIN/GUEST + DATA SYNC + INTERAKTIF) -->
+  <!-- ======================================================================= -->
+  <script>
+    const DEFAULT_DATA = {
+  "meta": {
+    "appTitle": "UUPK 27/2026 & Bank Data Naker",
+    "appSubtitle": "Undang-Undang Nomor 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan & Bank Data Regulasi",
+    "announcement": "Mode Guest bersifat Hanya Baca (Read-Only). Login sebagai Admin untuk mengedit data secara real-time ke Google Sheets.",
+    "lastUpdated": "2026-12-04",
+    "gasApiUrl": ""
+  },
+  "regulasi": [
+    {
+      "id": 1,
+      "nama": "UU No. 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan",
+      "status": "Berlaku",
+      "ket": "Payung hukum ketenagakerjaan baru (LN 2026 No. 179, TLN No. 7222; 313 Pasal), efektif 28 Oktober 2026."
+    },
+    {
+      "id": 2,
+      "nama": "UU No. 13 Tahun 2003 tentang Ketenagakerjaan",
+      "status": "Dicabut Seluruhnya",
+      "ket": "Dicabut & dinyatakan tidak berlaku (Pasal 311 huruf a). Gugatan PHI & penyidikan berjalan tetap pakai UU lama (Ps 300, 304)."
+    },
+    {
+      "id": 3,
+      "nama": "UU No. 6 Tahun 2023 tentang Cipta Kerja (Klaster Naker)",
+      "status": "Dicabut Sebagian",
+      "ket": "Bab IV Bagian Kesatu Pasal 80 huruf a dan Bagian Kedua Pasal 81 dicabut & tidak berlaku (Pasal 311 huruf b)."
+    },
+    {
+      "id": 4,
+      "nama": "PP No. 35 Tahun 2021 (PKWT, Alih Daya, Waktu Kerja, PHK)",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sepanjang tidak bertentangan dengan UUPK (Ps 310), kecuali batas waktu PKWT langsung ikut UUPK."
+    },
+    {
+      "id": 5,
+      "nama": "PP No. 49 Tahun 2025 tentang Pengupahan",
+      "status": "Berlaku Sementara",
+      "ket": "Formula penghitungan UM dipakai untuk UM 2027 dengan rentang indeks α (0,5–1,0) mengikuti Pasal 139 UUPK."
+    },
+    {
+      "id": 6,
+      "nama": "PP No. 34 Tahun 2021 tentang Penggunaan TKA",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sementara sepanjang tidak bertentangan hingga terbit PP baru paling lama 28 Oktober 2027 (Ps 310, 312)."
+    },
+    {
+      "id": 7,
+      "nama": "PP No. 50 Tahun 2012 tentang Penerapan SMK3",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sementara sepanjang tidak bertentangan; nomenklatur P2K3 kini disebut Komite K3 (Ps 131, 307)."
+    },
+    {
+      "id": 8,
+      "nama": "UU No. 23 Tahun 2014 tentang Pemerintahan Daerah",
+      "status": "Terdampak / Transisi",
+      "ket": "Suburusan pengawasan ketenagakerjaan ditarik dari Pemda Provinsi ke Kementerian (Pusat) dengan transisi maks. 2 tahun (Ps 258, 302–303)."
+    },
+    {
+      "id": 9,
+      "nama": "UU No. 1 Tahun 2023 tentang KUHP",
+      "status": "Acuan Terkait",
+      "ket": "Rujukan nominal kategori denda pidana (Pasal 79 KUHP: Kat. II Rp10 Jt s.d. Kat. VIII Rp50 M) dan pidana tambahan (Ps 297)."
+    },
+    {
+      "id": 10,
+      "nama": "UU No. 3 Tahun 1951 jo. UU No. 1 Tahun 2026",
+      "status": "Acuan Terkait",
+      "ket": "Kewajiban rahasia jabatan pengawas perburuhan (Ps 5–6 UU 3/1951); denda dikonversi maks. Kat. II (Rp10 Jt) via UU 1/2026."
+    },
+    {
+      "id": 11,
+      "nama": "UU No. 2 Tahun 2004 tentang PPHI",
+      "status": "Acuan Terkait",
+      "ket": "Acuan hukum acara penyelesaian perselisihan hubungan industrial & PHK setelah gagal perundingan bipartit (Ps 210, 228)."
+    },
+    {
+      "id": 12,
+      "nama": "UU No. 21 Tahun 2003 (Ratifikasi Konvensi ILO 81)",
+      "status": "Standar Internasional",
+      "ket": "Standar internasional pengawasan ketenagakerjaan di bawah kendali otoritas pusat, independensi, kompetensi, & kecukupan SDM."
+    },
+    {
+      "id": 13,
+      "nama": "Putusan MK No. 168/PUU-XXI/2023",
+      "status": "Acuan Terkait",
+      "ket": "Dasar konstitusional pembentukan UU Ketenagakerjaan tersendiri yang terpisah dari UU Cipta Kerja."
+    }
+  ],
+  "turunan": [
+    {
+      "id": 1,
+      "klaster": "Perencanaan TK & Informasi (Ps 9)",
+      "jenis": "PP",
+      "eksisting": "Regulasi eksisting Perencanaan TK",
+      "fokus": "Integrasi & interoperabilitas data ketenagakerjaan nasional dan daerah."
+    },
+    {
+      "id": 2,
+      "klaster": "Peningkatan Produktivitas & LPN (Ps 14)",
+      "jenis": "PP",
+      "eksisting": "Regulasi eksisting LPN",
+      "fokus": "Kelembagaan jejaring Lembaga Produktivitas Nasional lintas sektor & daerah."
+    },
+    {
+      "id": 3,
+      "klaster": "Pelatihan Kerja, Dana & BNSP (Ps 16, 23, 32, 34)",
+      "jenis": "PP",
+      "eksisting": "PP BNSP & Sisnaker (transisi 1 thn, Ps 305)",
+      "fokus": "Alokasi dana pelatihan, struktur BNSP langsung di bawah Presiden, & sanksi LPK."
+    },
+    {
+      "id": 4,
+      "klaster": "SKKNI, Akreditasi & Pemagangan DN (Ps 17, 19, 27, 28, 39)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker SKKNI & Pemagangan eksisting",
+      "fokus": "Standar kompetensi, akreditasi LPK, penghentian program, & pemagangan dalam negeri."
+    },
+    {
+      "id": 5,
+      "klaster": "Pemagangan Luar Negeri (Ps 40)",
+      "jenis": "PP",
+      "eksisting": "Transisi perizinan 1 tahun (Ps 301)",
+      "fokus": "Perizinan, hak/kewajiban peserta & penyelenggara pemagangan luar negeri."
+    },
+    {
+      "id": 6,
+      "klaster": "Penempatan TK & Perluasan Kerja (Ps 46, 53, 57)",
+      "jenis": "PP",
+      "eksisting": "UU PMI untuk luar negeri (Ps 44)",
+      "fokus": "LPTKS, larangan pungutan biaya/tahan ijazah, padat karya, & sanksi administratif."
+    },
+    {
+      "id": 7,
+      "klaster": "Sektor Informal: Bantuan Iuran Jamsos (Ps 61)",
+      "jenis": "PP",
+      "eksisting": "Instrumen baru perlindungan informal",
+      "fokus": "Skema PBI JKK & JKM bagi pekerja sektor informal kategori rentan."
+    },
+    {
+      "id": 8,
+      "klaster": "Penggunaan Tenaga Kerja Asing (Ps 62, 63, 72)",
+      "jenis": "PP",
+      "eksisting": "PP No. 34 Tahun 2021 (sementara)",
+      "fokus": "Jabatan & waktu tertentu TKA, RPTKA khusus anak perkawinan campuran, & dana kompensasi."
+    },
+    {
+      "id": 9,
+      "klaster": "PKWT, Kompensasi & Sanksi Adm. (Ps 79, 82, 84, 87–89, 91, 94)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (kecuali durasi PKWT)",
+      "fokus": "Batas waktu PKWT (2+1+1), pencatatan 3 HK, uang kompensasi, & sanksi tahan ijazah."
+    },
+    {
+      "id": 10,
+      "klaster": "Alih Daya & Anak PT BUMN/Tambang (Ps 97, 101)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35/2021 (transisi 1 thn, Ps 306–309)",
+      "fokus": "Pembatasan jasa penunjang & tata cara anak perusahaan PT di BUMN/pertambangan/migas."
+    },
+    {
+      "id": 11,
+      "klaster": "Hubungan Pekerjaan Tertentu: Kemitraan/Platform (Ps 103 ayat 1)",
+      "jenis": "UU Tersendiri",
+      "eksisting": "Belum diatur spesifik di UU lama",
+      "fokus": "Payung hukum khusus pekerja kemitraan berbasis platform digital (gig economy)."
+    },
+    {
+      "id": 12,
+      "klaster": "Hubungan Pekerjaan Tertentu: Perjanjian Lainnya (Ps 103 ayat 2)",
+      "jenis": "Permenaker",
+      "eksisting": "Pengaturan baru pekerjaan fleksibel",
+      "fokus": "Standar penghasilan layak, K3, & jaminan sosial untuk perjanjian kerja fleksibel lainnya."
+    },
+    {
+      "id": 13,
+      "klaster": "Pelindungan Anak & Perempuan (Ps 109, 112, 113, 114)",
+      "jenis": "Permenaker",
+      "eksisting": "Kepmenaker pekerja anak & perempuan malam",
+      "fokus": "Anak bakat/minat, jenis pekerjaan berbahaya anak, & fasilitas pekerja perempuan malam."
+    },
+    {
+      "id": 14,
+      "klaster": "Waktu Kerja, Lembur & Libur Resmi (Ps 115–117, 125)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (sementara)",
+      "fokus": "Waktu kerja & lembur sektor tertentu, perhitungan lembur, & sanksi adm."
+    },
+    {
+      "id": 15,
+      "klaster": "Kebijakan K3 Nasional (Ps 126)",
+      "jenis": "Penetapan Presiden",
+      "eksisting": "Kebijakan K3 Nasional eksisting",
+      "fokus": "Arah kebijakan K3 nasional yang dikoordinasikan Menteri dan ditetapkan Presiden."
+    },
+    {
+      "id": 16,
+      "klaster": "Penerapan K3, SMK3 & Sanksi (Ps 130, 132, 133)",
+      "jenis": "PP",
+      "eksisting": "PP No. 50 Tahun 2012 (SMK3)",
+      "fokus": "Penerapan SMK3 (≥100 pekerja / risiko tinggi), Komite K3, & sanksi administratif."
+    },
+    {
+      "id": 17,
+      "klaster": "Pengupahan, UM, UMS & Dewan Pengupahan (Ps 134–154)",
+      "jenis": "PP",
+      "eksisting": "PP No. 49 Tahun 2025 (formula UM 2027)",
+      "fokus": "Kebijakan pengupahan, UM/UMS, formula keadaan tertentu, struktur/skala upah, & Dewan Pengupahan."
+    },
+    {
+      "id": 18,
+      "klaster": "Komponen Kebutuhan Hidup Layak / KHL (Ps 138 ayat 6)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker KHL eksisting",
+      "fokus": "Jenis & kualitas komponen survei KHL yang dilakukan BPS bersama Depenas."
+    },
+    {
+      "id": 19,
+      "klaster": "Jaminan Kehilangan Pekerjaan & Jamsos UMK (Ps 156, 162)",
+      "jenis": "PP",
+      "eksisting": "PP JKP eksisting",
+      "fokus": "Program JKP (modal awal min. Rp6 T) & tata cara sanksi administratif Jamsos UMK."
+    },
+    {
+      "id": 20,
+      "klaster": "Fasilitas Kesejahteraan & Koperasi Pekerja (Ps 163, 164)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker kesejahteraan pekerja",
+      "fokus": "Kriteria fasilitas kesejahteraan & penumbuhkembangan koperasi pekerja."
+    },
+    {
+      "id": 21,
+      "klaster": "Hubungan Industrial: LKS, PP, PKB, Mogok & Lockout (Ps 171–226)",
+      "jenis": "PP",
+      "eksisting": "PP LKS Tripartit & Permenaker PP/PKB",
+      "fokus": "PP untuk LKS Tripartit, Lockout & sanksi adm.; Permenaker untuk LKS Bipartit, PP/PKB, & mogok."
+    },
+    {
+      "id": 22,
+      "klaster": "PHK & Jaminan Aset Pembayaran Hak (Ps 252, 299)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (sebagian)",
+      "fokus": "Teknis PHK & tata cara pendahuluan pembayaran hak pekerja dari aset pemberi kerja."
+    },
+    {
+      "id": 23,
+      "klaster": "Dana Cadangan Pesangon (Ps 253 ayat 5 & 7)",
+      "jenis": "PP",
+      "eksisting": "Regulasi baru (belum ada di UU lama)",
+      "fokus": "Tata cara iuran, akrual, pengelolaan lembaga pemerintah, & sanksi administratif."
+    },
+    {
+      "id": 24,
+      "klaster": "Pelaksanaan Pengawasan & Transisi Sentralisasi (Ps 258, 303)",
+      "jenis": "PP",
+      "eksisting": "Perpres/Permenaker Pengawasan lama",
+      "fokus": "Struktur unit pengawasan pusat-daerah, kewenangan, & pengalihan ASN provinsi ke Kementerian (2 thn)."
+    },
+    {
+      "id": 25,
+      "klaster": "Komite Pengawasan Ketenagakerjaan (Ps 265)",
+      "jenis": "PP",
+      "eksisting": "Kelembagaan baru tripartit",
+      "fokus": "Komposisi anggota, tugas, fungsi, & mekanisme rekomendasi Komite Pengawasan."
+    },
+    {
+      "id": 26,
+      "klaster": "Tata Cara Pelaporan Pengawasan Berkala (Ps 260)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker pelaporan pengawasan",
+      "fokus": "Format laporan berkala ke Menteri & penyampaian perkembangan kasus ke pelapor."
+    }
+  ],
+  "bankData": [
+    {
+      "id": "BD-001",
+      "judul": "UU No. 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan (UUPK)",
+      "nomor": "UU 27/2026",
+      "tahun": 2026,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Berlaku",
+      "ringkasan": "Undang-undang payung ketenagakerjaan baru pengganti UU 13/2003 dan klaster ketenagakerjaan UU Cipta Kerja. Terdiri dari 313 pasal, berlaku efektif 28 Oktober 2026.",
+      "pasalKunci": "Ps 78–79 (Ijazah), Ps 82 (PKWT 2+1+1), Ps 97 (Alih Daya), Ps 126–133 (K3), Ps 139 (UM), Ps 155 (6 BPJS), Ps 228–253 (PHK & DCP), Ps 267 (Desk Polri), Ps 268–298 (Pidana).",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-002",
+      "judul": "Putusan Mahkamah Konstitusi No. 168/PUU-XXI/2023",
+      "nomor": "MK 168/2023",
+      "tahun": 2024,
+      "jenis": "Putusan MK",
+      "kategori": "Regulasi Umum",
+      "status": "Acuan",
+      "ringkasan": "Putusan MK yang mengabulkan sebagian uji materi UU Cipta Kerja klaster ketenagakerjaan dan memerintahkan pembentuk UU menyusun UU Ketenagakerjaan baru yang terpisah.",
+      "pasalKunci": "Pemulihan istirahat mingguan 2 hari, pembatasan outsourcing, upah sektoral wajib, prosedur PHK wajib inkracht.",
+      "link": "https://www.mkri.id/"
+    },
+    {
+      "id": "BD-003",
+      "judul": "PP No. 49 Tahun 2025 tentang Pengupahan",
+      "nomor": "PP 49/2025",
+      "tahun": 2025,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Pengupahan",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur kebijakan pengupahan, struktur dan skala upah, serta formula penetapan Upah Minimum dengan rentang indeks tertentu (α) yang diselaraskan dengan Pasal 139 UUPK.",
+      "pasalKunci": "Formula UM = UM(t) + (Inflasi + PE × α), batas penetapan UMP 21 Nov & UMK 25 Nov, kewajiban SSU.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-004",
+      "judul": "PP No. 35 Tahun 2021 tentang PKWT, Alih Daya, Waktu Kerja & PHK",
+      "nomor": "PP 35/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Hubungan Kerja & PKWT",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Tetap berlaku sementara berdasarkan Pasal 310 UUPK sepanjang tidak bertentangan. Batas waktu PKWT, alih daya, dan faktor pengali pesangon 0,5x/0,75x kini mengikuti UUPK.",
+      "pasalKunci": "Uang kompensasi PKWT, perhitungan upah lembur per jam (1/173 × upah sebulan), tata cara pemberitahuan PHK.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-005",
+      "judul": "PP No. 34 Tahun 2021 tentang Penggunaan Tenaga Kerja Asing",
+      "nomor": "PP 34/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "TKA & Alih Daya",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur pengesahan RPTKA, kewajiban alih teknologi melalui TKI pendamping, dan Dana Kompensasi Penggunaan TKA (DKP-TKA) sambil menunggu PP turunan UUPK.",
+      "pasalKunci": "Larangan pemberi kerja perseorangan mempekerjakan TKA (Ps 272 UUPK), kewajiban pemulangan TKA (Ps 273 UUPK).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-006",
+      "judul": "UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+      "nomor": "UU 1/1970",
+      "tahun": 1970,
+      "jenis": "Undang-Undang",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku",
+      "ringkasan": "Undang-undang pokok keselamatan kerja yang mengatur syarat-syarat K3 di segala tempat kerja di wilayah hukum RI, pembinaan K3, dan pemeriksaan kesehatan tenaga kerja.",
+      "pasalKunci": "Ps 3 (Syarat K3), Ps 8 (Pemeriksaan Kesehatan), Ps 9 (Pembinaan K3), Ps 10 (P2K3/Komite K3).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-007",
+      "judul": "PP No. 50 Tahun 2012 tentang Penerapan Sistem Manajemen K3 (SMK3)",
+      "nomor": "PP 50/2012",
+      "tahun": 2012,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Pedoman teknis penerapan SMK3 bagi perusahaan dengan ≥100 pekerja atau tingkat potensi bahaya tinggi, termasuk 5 elemen siklus dan audit eksternal SMK3.",
+      "pasalKunci": "Ps 5 (Kewajiban SMK3), Ps 6 (5 Elemen SMK3), Lampiran I & II (Kriteria Audit 64/122/166 kriteria).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-008",
+      "judul": "Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja",
+      "nomor": "Permenaker 5/2018",
+      "tahun": 2018,
+      "jenis": "Permenaker",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur Nilai Ambang Batas (NAB) faktor fisika dan kimia, standar faktor biologi, ergonomi, psikologi kerja, serta persyaratan higiene dan sanitasi lingkungan kerja.",
+      "pasalKunci": "NAB Kebisingan 85 dBA (8 jam), pencahayaan, iklim kerja, kualitas udara dalam ruangan, & kompetensi ahli K3.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-009",
+      "judul": "UU No. 24 Tahun 2011 tentang Badan Penyelenggara Jaminan Sosial (BPJS)",
+      "nomor": "UU 24/2011",
+      "tahun": 2011,
+      "jenis": "Undang-Undang",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Dasar hukum kelembagaan BPJS Kesehatan dan BPJS Ketenagakerjaan serta kewajiban pendaftaran pekerja oleh pemberi kerja beserta sanksi administratif dan pidana.",
+      "pasalKunci": "Ps 15 (Kewajiban Pendaftaran), Ps 17 (Sanksi Adm.), Ps 19 (Kewajiban Memungut & Menyetor Iuran), Ps 55 (Sanksi Pidana).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-010",
+      "judul": "UU No. 40 Tahun 2004 tentang Sistem Jaminan Sosial Nasional (SJSN)",
+      "nomor": "UU 40/2004",
+      "tahun": 2004,
+      "jenis": "Undang-Undang",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Payung besar penyelenggaraan program jaminan sosial nasional yang meliputi Jaminan Kesehatan, JKK, JHT, JP, dan JKM (ditambah JKP pada regulasi berikutnya).",
+      "pasalKunci": "Ps 18 (Jenis Program Jaminan Sosial), Prinsip gotong royong, nirlaba, keterbukaan, dan portabilitas.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-011",
+      "judul": "PP No. 37 Tahun 2021 tentang Penyelenggaraan Program JKP",
+      "nomor": "PP 37/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur manfaat Jaminan Kehilangan Pekerjaan berupa uang tunai (maks. 6 bulan), akses informasi pasar kerja, dan pelatihan kerja bagi pekerja ter-PHK yang memenuhi masa iur.",
+      "pasalKunci": "Rekomposisi iuran JKK/JKM 0,24% + iuran Pemerintah 0,22%, syarat kepesertaan min. 12 bulan dalam 24 bulan.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-012",
+      "judul": "PP No. 44 Tahun 2015 jo. PP No. 82 Tahun 2019 (JKK & JKM)",
+      "nomor": "PP 44/2015",
+      "tahun": 2019,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur besaran iuran JKK (5 tingkat risiko: 0,24%–1,74%) dan JKM (0,30%), manfaat perawatan medis tanpa plafon sesuai indikasi, santunan kematian, serta beasiswa anak.",
+      "pasalKunci": "Santunan JKM Rp42 Jt, manfaat beasiswa hingga 2 anak (maks. Rp174 Jt), perawatan JKK unlimited.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-013",
+      "judul": "PP No. 46 Tahun 2015 (JHT) & PP No. 45 Tahun 2015 (JP)",
+      "nomor": "PP 46 & 45/2015",
+      "tahun": 2015,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur skema tabungan Jaminan Hari Tua (3,7% perusahaan + 2% pekerja) dan Jaminan Pensiun (2% perusahaan + 1% pekerja dengan batas atas upah yang disesuaikan setiap tahun).",
+      "pasalKunci": "Klaim JHT penuh saat pensiun/PHK/resign, klaim parsial 10%/30% setelah 10 tahun; manfaat pensiun berkala JP.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-014",
+      "judul": "Perpres No. 82 Tahun 2018 jo. Perpres 59/2024 (JKN BPJS Kesehatan)",
+      "nomor": "Perpres 82/2018",
+      "tahun": 2024,
+      "jenis": "Peraturan Presiden",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur kepesertaan PPU (Pekerja Penerima Upah) pada BPJS Kesehatan dengan tarif 5% (4% pemberi kerja, 1% pekerja), batas atas upah Rp12 Juta, serta manfaat KRIS.",
+      "pasalKunci": "Menanggung 1 pekerja + 1 pasangan + 3 anak (total 5 jiwa), tambahan anggota keluarga dikenai 1% per orang.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-015",
+      "judul": "UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial",
+      "nomor": "UU 2/2004",
+      "tahun": 2004,
+      "jenis": "Undang-Undang",
+      "kategori": "PHK & Pesangon",
+      "status": "Berlaku",
+      "ringkasan": "Hukum acara penyelesaian 4 jenis perselisihan hubungan industrial (hak, kepentingan, PHK, antar SP/SB) melalui Bipartit, Mediasi/Konsiliasi/Arbitrase, dan Pengadilan Hubungan Industrial (PHI).",
+      "pasalKunci": "Ps 3 (Bipartit maks. 30 HK), Ps 13 (Anjuran Mediator 30 HK), Ps 56 (Kompetensi PHI), Ps 58 (Bebas biaya perkara <Rp150 Jt).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-016",
+      "judul": "UU No. 21 Tahun 2000 tentang Serikat Pekerja / Serikat Buruh",
+      "nomor": "UU 21/2000",
+      "tahun": 2000,
+      "jenis": "Undang-Undang",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Berlaku",
+      "ringkasan": "Menjamin kebebasan berserikat pekerja (pembentukan SP/SB minimal 10 orang), pencatatan di Disnaker, serta larangan tegas tindakan anti-serikat (union busting).",
+      "pasalKunci": "Ps 5 (Min. 10 pekerja), Ps 28 (Larangan menghalang-halangi SP/SB), Ps 43 (Sanksi pidana union busting jo. Ps 291 UUPK).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-017",
+      "judul": "Permenaker No. 28 Tahun 2014 tentang Pembuatan & Pengesahan PP & PKB",
+      "nomor": "Permenaker 28/2014",
+      "tahun": 2014,
+      "jenis": "Permenaker",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Berlaku",
+      "ringkasan": "Pedoman teknis penyusunan, pengesahan Peraturan Perusahaan (wajib bagi perusahaan ≥10 pekerja yang belum punya PKB) serta perundingan dan pendaftaran Perjanjian Kerja Bersama (PKB).",
+      "pasalKunci": "Masa berlaku PP/PKB 2 tahun; wajib melampirkan Struktur & Skala Upah (SSU) saat pengesahan.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-018",
+      "judul": "Permenaker No. 6 Tahun 2016 tentang Tunjangan Hari Raya (THR) Keagamaan",
+      "nomor": "Permenaker 6/2016",
+      "tahun": 2016,
+      "jenis": "Permenaker",
+      "kategori": "Pengupahan",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur hak THR bagi pekerja dengan masa kerja minimal 1 bulan secara terus-menerus (proporsional), 1 bulan upah bagi masa kerja ≥12 bulan, wajib dibayar paling lambat H-7 hari raya.",
+      "pasalKunci": "Ps 3 (Besaran THR), Ps 5 (Batas H-7), Ps 10 (Denda keterlambatan 5% tanpa menghilangkan kewajiban bayar THR).",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-019",
+      "judul": "UU No. 21 Tahun 2003 (Ratifikasi Konvensi ILO No. 81)",
+      "nomor": "UU 21/2003",
+      "tahun": 2003,
+      "jenis": "Konvensi ILO",
+      "kategori": "Pengawasan & Pidana",
+      "status": "Berlaku",
+      "ringkasan": "Ratifikasi Konvensi ILO mengenai Pengawasan Ketenagakerjaan dalam Industri dan Perdagangan yang menjadi dasar sentralisasi pengawasan di bawah otoritas pusat (Ps 258 UUPK).",
+      "pasalKunci": "Independensi pengawas, wewenang memasuki tempat kerja tanpa pemberitahuan, kerahasiaan pelapor.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-020",
+      "judul": "UU No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (KUHP)",
+      "nomor": "UU 1/2023",
+      "tahun": 2023,
+      "jenis": "Undang-Undang",
+      "kategori": "Pengawasan & Pidana",
+      "status": "Berlaku",
+      "ringkasan": "Menjadi acuan standar kategori denda pidana (Pasal 79: Kategori I Rp1 Jt hingga Kategori VIII Rp50 Miliar) dan pertanggungjawaban pidana korporasi dalam UU No. 27 Tahun 2026.",
+      "pasalKunci": "Ps 45–50 (Pidana Korporasi), Ps 79 (Kategori Denda I–VIII), Ps 120–122 (Pidana Tambahan Korporasi).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-021",
+      "judul": "UU No. 8 Tahun 2016 tentang Penyandang Disabilitas",
+      "nomor": "UU 8/2016",
+      "tahun": 2016,
+      "jenis": "Undang-Undang",
+      "kategori": "Hubungan Kerja & PKWT",
+      "status": "Berlaku",
+      "ringkasan": "Menjamin hak pekerjaan tanpa diskriminasi dan kuota wajib mempekerjakan penyandang disabilitas minimal 2% di Pemerintah/BUMN/BUMD dan minimal 1% di perusahaan swasta.",
+      "pasalKunci": "Ps 53 (Kuota 2% & 1% — dipertegas di Ps 105 UUPK), kewajiban akomodasi layak & APD adaptif.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-022",
+      "judul": "UU No. 18 Tahun 2017 tentang Pelindungan Pekerja Migran Indonesia (PMI)",
+      "nomor": "UU 18/2017",
+      "tahun": 2017,
+      "jenis": "Undang-Undang",
+      "kategori": "TKA & Alih Daya",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur pelindungan sebelum, selama, dan setelah bekerja bagi Pekerja Migran Indonesia di luar negeri, termasuk pembebasan biaya penempatan untuk jabatan tertentu.",
+      "pasalKunci": "Diacu dalam Ps 44 UUPK untuk penempatan tenaga kerja ke luar negeri.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-023",
+      "judul": "UU No. 13 Tahun 2003 tentang Ketenagakerjaan (Historis)",
+      "nomor": "UU 13/2003",
+      "tahun": 2003,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Dicabut",
+      "ringkasan": "Undang-undang ketenagakerjaan terdahulu yang telah dicabut seluruhnya oleh Pasal 311 huruf a UU No. 27 Tahun 2026. Masih digunakan sebagai referensi historis & perkara berjalan (Ps 300).",
+      "pasalKunci": "Dicabut efektif 28 Oktober 2026; perkara PHI & penyidikan sebelum tanggal berlaku tetap memakai ketentuan lama.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-024",
+      "judul": "UU No. 6 Tahun 2023 tentang Cipta Kerja — Klaster Naker (Historis)",
+      "nomor": "UU 6/2023",
+      "tahun": 2023,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Dicabut",
+      "ringkasan": "Penetapan Perppu 2/2022 menjadi UU. Khusus Bab IV Bagian Kesatu Pasal 80 huruf a dan Bagian Kedua Pasal 81 (Klaster Ketenagakerjaan) telah dicabut oleh Pasal 311 huruf b UUPK.",
+      "pasalKunci": "Klaster Naker dicabut; beberapa PP pelaksananya (PP 34/2021, PP 35/2021) berlaku sementara berdasarkan Ps 310 UUPK.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-025",
+      "judul": "Checklist Audit Kepatuhan HRGA & Template Bipartit UUPK 2026",
+      "nomor": "SOP-HRGA-2026",
+      "tahun": 2026,
+      "jenis": "SOP / Template",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Acuan",
+      "ringkasan": "Panduan praktis 17 kategori (146 butir) kepatuhan HRGA pasca berlakunya UU No. 27/2026, mencakup revisi kontrak PKWT (2+1+1), penghapusan tahan ijazah, akrual Dana Cadangan Pesangon, dan pembentukan Komite K3.",
+      "pasalKunci": "Prioritas Tinggi: 70 butir wajib selesai sebelum pengawasan terpusat & tenggat PP 28 Okt 2027.",
+      "link": "#timeline"
+    }
+  ],
+  "pidana": [
+    {
+      "id": 1,
+      "pasal": "Pasal 268",
+      "subjek": "Pelaksana Penempatan TK Swasta",
+      "perbuatan": "Tidak memberikan pelindungan sejak rekrutmen s.d. penempatan (Ps 46 ayat 4 huruf d–j).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 2,
+      "pasal": "Pasal 269",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberi pelindungan data pribadi, K3, anti-pemerasan/kekerasan/perundungan (Ps 46 ayat 8 huruf a–e).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 3,
+      "pasal": "Pasal 270",
+      "subjek": "LPTKS Swasta",
+      "perbuatan": "Memungut biaya penempatan selain dari pengguna TK & golongan/jabatan tertentu (Ps 50 ayat 2).",
+      "orang": "Denda Kat. IV – VI",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 4,
+      "pasal": "Pasal 271",
+      "subjek": "Perseorangan / Badan Hukum",
+      "perbuatan": "Melakukan penempatan TK & memungut biaya tanpa perizinan berusaha (Ps 51).",
+      "orang": "Penjara maks. 3 thn &/atau denda maks. Kat. III",
+      "korp": "Badan Hukum: Denda Kat. IV – VI",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 5,
+      "pasal": "Pasal 272",
+      "subjek": "Pemberi Kerja Perseorangan",
+      "perbuatan": "Mempekerjakan Tenaga Kerja Asing (Ps 62 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak (khusus perseorangan)",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 6,
+      "pasal": "Pasal 273",
+      "subjek": "Pemberi Kerja Non-Perseorangan",
+      "perbuatan": "Tidak membayar upah TKA &/atau tidak memulangkan TKA setelah hubungan kerja berakhir (Ps 65 ayat 1d, e).",
+      "orang": "Denda Kat. IV – VI",
+      "korp": "Denda Kat. IV – VI (wajib tetap bayar/pulangkan)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 7,
+      "pasal": "Pasal 274",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Membayar upah <75%/<UM &/atau tidak memberi Jamsos pada masa percobaan (Ps 92 ayat 2a, b).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 8,
+      "pasal": "Pasal 275",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan pelindungan sesuai ragam disabilitas kepada TK disabilitas (Ps 104 ayat 1).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 9,
+      "pasal": "Pasal 276",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Melanggar larangan mempekerjakan Anak (Ps 106).",
+      "orang": "Penjara maks. 10 thn &/atau denda maks. Kat. VI",
+      "korp": "Denda Kat. IV – VII (Rp200 Jt – Rp5 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI",
+        "VII"
+      ]
+    },
+    {
+      "id": 10,
+      "pasal": "Pasal 277",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan Anak pada pekerjaan ringan tanpa memenuhi 7 syarat wajib (Ps 107 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 11,
+      "pasal": "Pasal 278",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan Anak untuk bakat/minat tanpa memenuhi 3 syarat wajib (Ps 109 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "II"
+      ]
+    },
+    {
+      "id": 12,
+      "pasal": "Pasal 279",
+      "subjek": "Setiap Orang / Korporasi",
+      "perbuatan": "Mempekerjakan/melibatkan Anak pada bentuk-bentuk pekerjaan terburuk (Ps 112 ayat 1).",
+      "orang": "Penjara maks. 15 thn &/atau denda maks. Kat. VII",
+      "korp": "Denda Kat. IV – VIII (Rp200 Jt – Rp50 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VII",
+        "VIII"
+      ]
+    },
+    {
+      "id": 13,
+      "pasal": "Pasal 280",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Melanggar larangan kerja malam/diskriminasi pekerja perempuan & ibu hamil (Ps 114 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "II"
+      ]
+    },
+    {
+      "id": 14,
+      "pasal": "Pasal 281",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan melebihi waktu kerja tanpa membayar upah kerja lembur (Ps 116 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 15,
+      "pasal": "Pasal 282",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan waktu istirahat dan cuti (Ps 118 ayat 1, 2, 5).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 16,
+      "pasal": "Pasal 283",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan kesempatan melaksanakan ibadah yang diwajibkan agamanya (Ps 119).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 17,
+      "pasal": "Pasal 284",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan cuti melahirkan &/atau waktu istirahat keguguran (Ps 121).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 18,
+      "pasal": "Pasal 285",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan pada hari istirahat mingguan/libur resmi tanpa bayar lembur (Ps 125 ayat 3, 4).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 19,
+      "pasal": "Pasal 286",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak menerapkan kewajiban K3 sehingga mengakibatkan disabilitas total tetap atau meninggal dunia (Ps 128).",
+      "orang": "Penjara maks. 6 thn &/atau denda maks. Kat. V",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "V"
+      ]
+    },
+    {
+      "id": 20,
+      "pasal": "Pasal 287",
+      "subjek": "Pemberi Kerja (Non-UMK)",
+      "perbuatan": "Tidak membayar Upah sesuai kesepakatan (Ps 135 ayat 3; dikecualikan bagi UMK).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 21,
+      "pasal": "Pasal 288",
+      "subjek": "Pengusaha",
+      "perbuatan": "Membayar Upah lebih rendah dari Upah Minimum (UMP/UMK/UMSP/UMSK, Ps 140 ayat 5).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 22,
+      "pasal": "Pasal 289",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak membayar Upah bagi pekerja yang berhalangan sah/sakit/haid/menikah/mogok sah (Ps 149 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 23,
+      "pasal": "Pasal 290",
+      "subjek": "Pemberi Kerja (Non-UMK)",
+      "perbuatan": "Tidak mengikutsertakan pekerja dalam Jamsos setelah sanksi adm. tidak dipatuhi (Ps 155 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 24,
+      "pasal": "Pasal 291",
+      "subjek": "Setiap Orang / Korporasi",
+      "perbuatan": "Menghalang-halangi atau memaksa kebebasan berserikat SP/SB (Ps 169).",
+      "orang": "Penjara maks. 5 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 25,
+      "pasal": "Pasal 292",
+      "subjek": "Setiap Orang",
+      "perbuatan": "Menghalang-halangi hak Mogok Kerja yang sah, tertib, dan damai (Ps 217 ayat 1).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 26,
+      "pasal": "Pasal 293",
+      "subjek": "Setiap Orang",
+      "perbuatan": "Menangkap &/atau menahan pekerja/pengurus SP/SB yang mogok kerja secara sah (Ps 217 ayat 3).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 27,
+      "pasal": "Pasal 294",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak mempekerjakan kembali pekerja yang PHK-nya batal demi hukum (Ps 228 ayat 7, Ps 230 ayat 2).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 28,
+      "pasal": "Pasal 295",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Dengan sengaja tidak membayar uang pesangon, UPMK, dan UPH (Ps 232 ayat 1).",
+      "orang": "Penjara maks. 4 thn ATAU denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 29,
+      "pasal": "Pasal 296",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberi akses/data ke Pengawas, tidak lapor kondisi naker, atau tak tindaklanjuti rekomendasi (Ps 259, 264).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 30,
+      "pasal": "Pasal 297",
+      "subjek": "Hakim (Ketentuan Tambahan)",
+      "perbuatan": "Penjatuhan pidana tambahan sesuai KUHP terhadap pelanggaran Pasal 268–296.",
+      "orang": "Pidana Tambahan KUHP",
+      "korp": "Berlaku bagi Korporasi",
+      "isKorp": "YA",
+      "kat": [
+        "ALL"
+      ]
+    },
+    {
+      "id": 31,
+      "pasal": "Pasal 298",
+      "subjek": "Pemberi Kerja (Penegasan)",
+      "perbuatan": "Sanksi pidana penjara/denda TIDAK menghapus kewajiban membayar hak & ganti kerugian pekerja.",
+      "orang": "Kewajiban Perdata Tetap Ada",
+      "korp": "Kewajiban Perdata Tetap Ada",
+      "isKorp": "YA",
+      "kat": [
+        "ALL"
+      ]
+    }
+  ]
+};
+    const LS_DATA_KEY = 'uupk_2026_master_data_v1';
+    const LS_AUTH_KEY = 'uupk_2026_admin_creds_v1';
+    const SS_ROLE_KEY = 'uupk_2026_session_role';
+
+    let APP_DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let isAdmin = false;
+    let chartMandatInst = null;
+    let chartBankDataInst = null;
+    let chartDCPInstance = null;
+    let genericEditCtx = null;
+
+    // Static reference datasets
+    const KOMPARASI_DATA = [
+      { aspek: 'Status Hukum', uutk: 'Dicabut seluruhnya oleh UUPK (Ps 311a).', uuck: 'Klaster Naker (Ps 80a & 81) dicabut; PP eksisting berlaku sementara.', uupk: 'Berlaku efektif 28 Okt 2026; PP pelaksana maks. 1 tahun (28 Okt 2027).' },
+      { aspek: 'Durasi PKWT (Kontrak)', uutk: 'Maks. 5 thn (2+1+2 jeda 30 hari).', uuck: 'Maks. 5 tahun termasuk perpanjangan (PP 35/2021).', uupk: 'Maks. 4 tahun: awal maks. 2 thn + 2x perpanjangan (@ maks. 1 thn). Wajib catat 3 HK.' },
+      { aspek: 'Masa Percobaan (PKWTT)', uutk: 'Maks. 3 bulan; upah tidak di bawah UM.', uuck: 'Mengacu UU 13/2003.', uupk: 'Maks. 3 bulan; upah min. 75% upah jabatan & ≥UM; wajib Jamsos.' },
+      { aspek: 'Alih Daya (Outsourcing)', uutk: 'Dibatasi ketat kegiatan penunjang.', uuck: 'Pembatasan jenis pekerjaan dihapus.', uupk: 'Dibatasi pada 4 jasa penunjang (kebersihan, katering, keamanan, angkutan) & wajib PT.' },
+      { aspek: 'Larangan Tahan Ijazah', uutk: 'Tidak diatur eksplisit.', uuck: 'Tidak diatur eksplisit.', uupk: 'Dilarang keras menahan ijazah & dokumen pribadi (Ps 78–79), kecuali ikatan dinas tertulis.' },
+      { aspek: 'Istirahat & Cuti', uutk: 'Istirahat 1 hr (6 HK) / 2 hr (5 HK).', uuck: 'Hanya menyebut 1 hr (6 HK).', uupk: 'Pulihkan 2 hr istirahat (5 HK); istirahat panjang wajib 30 hr/5 thn; cuti bersama tak potong cuti tahunan.' },
+      { aspek: 'Pelindungan Perempuan', uutk: 'Cuti melahirkan 3 bln upah penuh.', uuck: 'Mengacu UU 13/2003.', uupk: 'Cuti melahirkan 3 bln + opsi 3 bln khusus (bln 1–4 100%, bln 5–6 75%); wajib ruang laktasi.' },
+      { aspek: 'Kuota Disabilitas', uutk: 'Mengacu UU 8/2016.', uuck: 'Tidak diatur khusus.', uupk: 'Wajib min. 2% Pemerintah/BUMN/BUMD & min. 1% swasta (Ps 105).' },
+      { aspek: 'Pengupahan & UM', uutk: 'Berbasis KHL & survei dewan pengupahan.', uuck: 'Formula inflasi/PE α (0,1–0,3).', uupk: 'Nilai tertinggi antara Formula (α 0,5–1,0) vs Survei KHL BPS; UMSP wajib; SSU wajib lampir PP/PKB.' },
+      { aspek: 'Pekerja Platform & Informal', uutk: 'Belum diatur spesifik.', uuck: 'Belum diatur spesifik.', uupk: 'Diatur khusus: Bab IX (Informal, PBI JKK/JKM) & Bab XII (Platform Digital -> UU tersendiri).' },
+      { aspek: 'Prosedur PHK', uutk: 'Wajib bipartit & penetapan PHI.', uuck: 'Cukup pemberitahuan tertulis.', uupk: 'Wajib 10 tahap pencegahan & bipartit (30 HK); tanpa sepakat/inkracht, PHK batal demi hukum.' },
+      { aspek: 'Pesangon & Faktor Pengali', uutk: 'Banyak pengali 2x.', uuck: 'Muncul pengali 0,5x & 0,75x.', uupk: 'Pengali 0,5x & 0,75x dihapus (rugi/pailit 1x); pensiun/meninggal 2x.' },
+      { aspek: 'Dana Cadangan Pesangon', uutk: 'Tidak diatur.', uuck: 'Tidak diatur.', uupk: 'Wajib bagi usaha non-UMK & dikelola lembaga pemerintah (Ps 253).' },
+      { aspek: 'Pengawasan & PPNS', uutk: 'Di Provinsi (UU 23/2014); 6 kewenangan PPNS.', uuck: 'Tidak mengubah kelembagaan.', uupk: 'Sentralisasi Kementerian (100% APBN, transisi 2 thn), Desk Polri, & 15 kewenangan PPNS.' },
+      { aspek: 'Sanksi Pidana Korporasi', uutk: 'Fokus perseorangan.', uuck: 'Merujuk struktur lama.', uupk: '21 pasal Pidana Korporasi dengan denda KUHP s.d. Kat. VIII (Rp50 Miliar).' }
+    ];
+
+    const PPNS_DATA = [
+      { huruf: 'a', teks: 'Menerima laporan atau pengaduan tindak pidana Ketenagakerjaan.', baru: false },
+      { huruf: 'b', teks: 'Mencari dan mengumpulkan alat bukti tindak pidana Ketenagakerjaan.', baru: false },
+      { huruf: 'c', teks: 'Melakukan tindakan pertama di tempat kejadian tindak pidana.', baru: true },
+      { huruf: 'd', teks: 'Menyuruh berhenti seseorang dan memeriksa surat/tanda pengenal diri.', baru: true },
+      { huruf: 'e', teks: 'Mencari orang yang diduga melakukan tindak pidana untuk menetapkan tersangka.', baru: true },
+      { huruf: 'f', teks: 'Melakukan upaya paksa sesuai ketentuan hukum acara pidana.', baru: true },
+      { huruf: 'g', teks: 'Mengambil sidik jari, identifikasi, memotret, dan mengambil data forensik.', baru: true },
+      { huruf: 'h', teks: 'Mendatangi orang yang berhubungan dengan tindak pidana untuk diperiksa.', baru: false },
+      { huruf: 'i', teks: 'Memanggil orang untuk diperiksa sebagai saksi, ahli, atau tersangka.', baru: false },
+      { huruf: 'j', teks: 'Melakukan penghentian penyidikan dengan memberitahukan ke penuntut umum.', baru: false },
+      { huruf: 'k', teks: 'Menyelesaikan perkara melalui mekanisme keadilan restoratif (Restorative Justice).', baru: true },
+      { huruf: 'l', teks: 'Menetapkan tersangka sebagai saksi mahkota tindak pidana Ketenagakerjaan.', baru: true },
+      { huruf: 'm', teks: 'Menerima pengakuan bersalah terkait tindak pidana Ketenagakerjaan.', baru: true },
+      { huruf: 'n', teks: 'Melakukan asesmen & fasilitas/rujukan kebutuhan khusus perempuan & kelompok rentan.', baru: true },
+      { huruf: 'o', teks: 'Melakukan tindakan lain sesuai ketentuan peraturan perundang-undangan.', baru: false }
+    ];
+
+    const CHECKLIST_CATEGORIES = [
+      { id: 1, nama: 'Nondiskriminasi & Kesempatan Sama', total: 6, high: 3, checked: false },
+      { id: 2, nama: 'Pelatihan Kerja & Produktivitas', total: 8, high: 2, checked: false },
+      { id: 3, nama: 'Pemagangan (Dalam & Luar Negeri)', total: 9, high: 4, checked: false },
+      { id: 4, nama: 'Penempatan & Larangan Tahan Ijazah', total: 8, high: 5, checked: false },
+      { id: 5, nama: 'Penggunaan Tenaga Kerja Asing (TKA)', total: 9, high: 4, checked: false },
+      { id: 6, nama: 'Perjanjian Kerja & PKWT (2+1+1)', total: 11, high: 6, checked: false },
+      { id: 7, nama: 'PKWTT & Masa Percobaan (≥75%)', total: 7, high: 4, checked: false },
+      { id: 8, nama: 'Alih Daya / Outsourcing & Anak PT', total: 10, high: 6, checked: false },
+      { id: 9, nama: 'Pelindungan Disabilitas & Pekerja Anak', total: 9, high: 5, checked: false },
+      { id: 10, nama: 'Pelindungan Pekerja Perempuan & Laktasi', total: 9, high: 5, checked: false },
+      { id: 11, nama: 'Waktu Kerja, Lembur, Istirahat & Cuti', total: 11, high: 5, checked: false },
+      { id: 12, nama: 'K3, SMK3 & Komite K3', total: 10, high: 5, checked: false },
+      { id: 13, nama: 'Pengupahan, UM 2027 & Struktur Skala Upah', total: 11, high: 6, checked: false },
+      { id: 14, nama: 'Jaminan Sosial (BPJS, JKP) & Kesejahteraan', total: 8, high: 3, checked: false },
+      { id: 15, nama: 'Hubungan Industrial (LKS, PP, PKB, Mogok)', total: 8, high: 2, checked: false },
+      { id: 16, nama: 'Prosedur PHK & Dana Cadangan Pesangon', total: 7, high: 3, checked: false },
+      { id: 17, nama: 'Kepatuhan Pengawasan & Akses Data', total: 5, high: 2, checked: false }
+    ];
+
+    const K3_AUDIT_ITEMS = [
+      { huruf: 'a', teks: 'Penyediaan tempat kerja yang memenuhi standar K3 (fisik & mental).', checked: true },
+      { huruf: 'b', teks: 'Identifikasi bahaya dan penilaian manajemen risiko (HIRADC) secara berkala.', checked: true },
+      { huruf: 'c', teks: 'Penyediaan Alat Pelindung Diri (APD) standar atas biaya penuh Perusahaan.', checked: true },
+      { huruf: 'd', teks: 'Penyediaan fasilitas P3K, ruang kesehatan kerja, dan transportasi darurat.', checked: false },
+      { huruf: 'e', teks: 'Pelatihan K3 secara rutin kepada seluruh pekerja/buruh.', checked: false },
+      { huruf: 'f', teks: 'Pemeriksaan kesehatan (MCU) pekerja berkala min. 1 kali per tahun.', checked: false },
+      { huruf: 'g', teks: 'Pelaporan kecelakaan kerja, PAK, & situasi berbahaya ke instansi terkait.', checked: false }
+    ];
+
+    const KASUS_SCENARIOS = [
+      { judul: '1. PHK Sepihak / Sengketa Pesangon', klasifikasi: 'Hubungan Industrial & Pidana', badgeColor: 'bg-rose-100 text-rose-800 border-rose-200', pasal: 'Pasal 228–252, 294, 295, 298, 299 UUPK & UU 2/2004 (PPHI).', bukti: ['SK PHK / pemberitahuan sepihak', 'Perjanjian Kerja & slip gaji terakhir', 'Risalah bipartit', 'Perhitungan pesangon'], langkah: ['Perundingan bipartit maks. 30 HK', 'Mediasi Disnaker hingga terbit Anjuran', 'Gugatan ke PHI hingga inkracht', 'Lapor PPNS/Desk Polri jika menolak bayar/pekerjakan kembali'], mitigasi: 'PHK tanpa sepakat/inkracht batal demi hukum (Ps 228 ayat 7). Hak pekerja dijamin seluruh aset pemberi kerja (Ps 299).' },
+      { judul: '2. Upah di Bawah UM / Lembur Tak Dibayar', klasifikasi: 'Pengawasan & Pidana', badgeColor: 'bg-amber-100 text-amber-900 border-amber-200', pasal: 'Pasal 116, 135, 140 ayat (5), 281, 287, 288, 298 UUPK.', bukti: ['Slip gaji / mutasi rekening', 'SK Gubernur UMP/UMK', 'Perintah lembur & rekap absensi'], langkah: ['Klarifikasi bipartit tertulis', 'Pengaduan ke Pengawas Naker', 'Terbit Nota Pemeriksaan', 'Penyidikan PPNS/Desk Polri jika mangkir'], mitigasi: 'Tuntutan pembayaran upah tidak mengenal daluwarsa (Ps 152) dan pidana tidak menghapus kewajiban bayar (Ps 298).' },
+      { judul: '3. Perusahaan Tidak Mendaftarkan BPJS', klasifikasi: 'Administratif & Pidana (Ultimum Remedium)', badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200', pasal: 'Pasal 92, 155, 156, 274, 290 UUPK.', bukti: ['Bukti hubungan kerja / slip gaji', 'Screenshot status JMO / Mobile JKN'], langkah: ['Teguran internal ke HRD', 'Laporan ke Pengawas Naker & BPJS', 'Sanksi administratif berjenjang', 'Penyidikan pidana Ps 290 (non-UMK) bila sanksi adm. diabaikan'], mitigasi: 'Masa percobaan wajib langsung daftar BPJS (Ps 92). Usaha Mikro & Kecil hanya dikenai sanksi administratif (Ps 156).' },
+      { judul: '4. Penahanan Ijazah / Pelanggaran PKWT & Alih Daya', klasifikasi: 'Normatif & Perubahan Status Demi Hukum', badgeColor: 'bg-teal-100 text-teal-800 border-teal-200', pasal: 'Pasal 78–79, 82–87, 95–98 UUPK.', bukti: ['Tanda terima ijazah asli', 'Kontrak PKWT (>4 thn / pekerjaan tetap)', 'Bukti penempatan alih daya di core business'], langkah: ['Bipartit pengembalian ijazah / penyesuaian status', 'Pemeriksaan Pengawas → Nota Pemeriksaan', 'Pengesahan Nota Pemeriksaan ke PN setempat (Ps 87, 98)', 'Sanksi administratif penahan ijazah'], mitigasi: 'Penahanan ijazah dilarang kecuali sertifikat pelatihan dibiayai perusahaan secara tertulis (Ps 78 ayat 2).' },
+      { judul: '5. Kecelakaan Kerja Fatal / Pelanggaran K3', klasifikasi: 'Tindak Pidana Berat', badgeColor: 'bg-red-100 text-red-900 border-red-200', pasal: 'Pasal 128–132, 286 UUPK.', bukti: ['Dokumentasi TKP & ketiadaan APD/SMK3', 'Rekam medis / surat kematian'], langkah: ['Evakuasi korban & amankan TKP', 'Lapor segera ke PPNS & Desk Polri', 'Tindakan pertama TKP & forensik (Ps 267)', 'Proses pidana (maks. 6 thn) + klaim JKK & ganti rugi'], mitigasi: 'Perusahaan ≥100 pekerja atau risiko tinggi wajib SMK3 dan membentuk Komite K3 (Ps 130–131).' },
+      { judul: '6. Penghalangan SP/SB / Mogok Kerja Sah', klasifikasi: 'Pidana Kebebasan Berserikat', badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200', pasal: 'Pasal 168–169, 211–220, 291–293 UUPK.', bukti: ['Pencatatan SP/SB & surat mogok (H-7)', 'Bukti intimidasi/union busting'], langkah: ['Verifikasi prosedur mogok sah', 'Pengaduan ke PPNS & Desk Polri', 'Sanksi pidana maks. 5 thn (Ps 291) / 4 thn (Ps 292–293)', 'Pemenuhan upah mogok sah (Ps 220)'], mitigasi: 'Perusahaan wajib melayani perundingan bipartit agar tidak memicu mogok sah akibat gagal berunding.' },
+      { judul: '7. Sengketa Sektor Informal / Mitra Platform', klasifikasi: 'Musyawarah & Perdata (PN)', badgeColor: 'bg-blue-100 text-blue-800 border-blue-200', pasal: 'Pasal 58–61 & Pasal 102–103 UUPK.', bukti: ['Perjanjian kemitraan/digital', 'Riwayat potongan/imbalan'], langkah: ['Musyawarah mufakat (Ps 59 ayat 1)', 'Mediasi/fasilitasi dinas terkait', 'Gugatan perdata ke Pengadilan Negeri (Ps 59 ayat 2)', 'Akses PBI JKK & JKM bagi informal rentan'], mitigasi: 'Pekerja platform digital/kemitraan diamanatkan diatur lebih lanjut dalam UU tersendiri (Ps 103 ayat 1).' }
+    ];
+
+    const MODULE_META = {
+      overview: { title: 'Ringkasan Eksekutif (Overview & KPI)', sub: 'Undang-Undang Nomor 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan & Bank Data' },
+      bankdata: { title: 'Bank Data Ketenagakerjaan Indonesia', sub: 'Repositori UU, PP, Permenaker, Putusan MK, Konvensi ILO & SOP (Read-Only Guest / Full CRUD Admin)' },
+      status: { title: 'Status Hukum & Peraturan Turunan', sub: 'Pemetaan keberlakuan regulasi terkait dan klaster mandat aturan pelaksana' },
+      komparasi: { title: 'Komparasi 3 UU Ketenagakerjaan', sub: 'Perbandingan UU No. 13/2003, UU No. 6/2023, dan UU No. 27/2026' },
+      desk: { title: 'Desk Ketenagakerjaan Polri & Pengawasan', sub: 'Sentralisasi pengawasan Kementerian, peran Korwas Desk Polri, & 15 kewenangan PPNS' },
+      pidana: { title: 'Matriks Sanksi Pidana (Pasal 268–298)', sub: 'Daftar lengkap tindak pidana ketenagakerjaan, pidana korporasi, dan kategori denda KUHP' },
+      bpjs: { title: 'Jaminan Sosial (BPJS Ketenagakerjaan & Kesehatan)', sub: '6 Program Wajib Pasal 155 & Kalkulator Simulasi Iuran BPJS' },
+      k3: { title: 'Keselamatan dan Kesehatan Kerja (K3 & SMK3)', sub: 'Kewajiban SMK3, Komite K3, & Audit 7 Standar Minimal K3' },
+      kasus: { title: 'Analisa Berpikir & Alur Penanganan Kasus', sub: 'Decision Wizard 7 skenario kasus nyata ketenagakerjaan' },
+      simulasi: { title: 'Simulasi Interaktif: UM 2027 & Dana Cadangan Pesangon', sub: 'Kalkulator proyeksi UM 2027 dan uji solvensi Dana Cadangan Pesangon (Pasal 253)' },
+      timeline: { title: 'Timeline Tenggat Kepatuhan & Tracker Kesiapan', sub: 'Kronologi transisi 2026–2028 dan Checklist 17 Kategori HRGA' },
+      admin: { title: 'Panel Administrator & Publikasi GitHub Pages', sub: 'Kelola data, kredensial, backup JSON, dan publikasi permanen ke repository GitHub' }
+    };
+
+    // -----------------------------------------------------------------------
+    // AUTH, RBAC (ADMIN vs GUEST) & REAL-TIME GOOGLE SHEETS SYNC ENGINE
+    // -----------------------------------------------------------------------
+    const LS_GAS_URL_KEY = 'uupk_2026_gas_url_v2';
+    const SS_AUTH_OBJ_KEY = 'uupk_2026_session_auth_v2';
+
+    function getActiveGasUrl() {
+      const localUrl = (localStorage.getItem(LS_GAS_URL_KEY) || '').trim();
+      if (localUrl) return localUrl;
+      return (APP_DATA.meta && APP_DATA.meta.gasApiUrl ? APP_DATA.meta.gasApiUrl.trim() : '');
+    }
+
+    function getAdminCreds() {
+      try {
+        const sess = JSON.parse(sessionStorage.getItem(SS_AUTH_OBJ_KEY));
+        if (sess && sess.user && sess.pass) return sess;
+      } catch (e) {}
+      try {
+        const saved = JSON.parse(localStorage.getItem(LS_AUTH_KEY));
+        if (saved && saved.user && saved.pass) return saved;
+      } catch (e) {}
+      return { user: 'admin', pass: 'admin2026' };
+    }
+
+    async function callGasPost(payload) {
+      const url = getActiveGasUrl();
+      if (!url) return { ok: false, offline: true, error: 'GAS URL belum diatur' };
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      return await res.json();
+    }
+
+    function updateGasStatusUI(connected, labelText) {
+      const pill = document.getElementById('gas-status-pill');
+      const badge = document.getElementById('data-source-badge');
+      const input = document.getElementById('cfg-gas-url');
+      const url = getActiveGasUrl();
+      if (input && !input.value && url) input.value = url;
+      if (pill) {
+        if (connected) {
+          pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 w-fit';
+          pill.textContent = 'Terhubung: Google Sheets (Real-Time)';
+        } else {
+          pill.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 w-fit';
+          pill.textContent = 'Belum Terhubung (Mode Lokal / JSON)';
+        }
+      }
+      if (badge && labelText) badge.textContent = labelText;
+    }
+
+    function applyRoleUI() {
+      document.body.classList.toggle('role-admin', isAdmin);
+      document.body.classList.toggle('role-guest', !isAdmin);
+
+      const pill = document.getElementById('header-role-pill');
+      const hBtn = document.getElementById('header-auth-btn');
+      const sName = document.getElementById('sidebar-role-name');
+      const sDesc = document.getElementById('sidebar-role-desc');
+      const sBtn = document.getElementById('sidebar-auth-btn');
+      const sIcon = document.getElementById('sidebar-role-icon');
+
+      if (isAdmin) {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300';
+        pill.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-700"></i><span>Mode Admin (Edit)</span>';
+        hBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm';
+        hBtn.innerHTML = '<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Keluar</span>';
+        hBtn.onclick = logoutAdmin;
+
+        sName.textContent = 'Mode Admin';
+        sDesc.textContent = 'Akses Penuh (CRUD)';
+        sIcon.className = 'w-7 h-7 rounded-lg bg-gold-500 text-navy-950 flex items-center justify-center shrink-0';
+        sIcon.innerHTML = '<i data-lucide="shield-check" class="w-3.5 h-3.5"></i>';
+        sBtn.textContent = 'Keluar';
+        sBtn.className = 'px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-[11px] font-bold shrink-0';
+        sBtn.onclick = logoutAdmin;
+      } else {
+        pill.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200';
+        pill.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5 text-slate-500"></i><span class="hidden sm:inline">Mode Guest (Read-Only)</span><span class="sm:hidden">Guest</span>';
+        hBtn.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-bold bg-navy-900 hover:bg-navy-800 text-white shadow-sm';
+        hBtn.innerHTML = '<i data-lucide="lock" class="w-3.5 h-3.5 text-gold-400"></i><span>Login Admin</span>';
+        hBtn.onclick = openAuthModal;
+
+        sName.textContent = 'Mode Guest';
+        sDesc.textContent = 'Hanya Baca (Read-Only)';
+        sIcon.className = 'w-7 h-7 rounded-lg bg-slate-700 text-slate-300 flex items-center justify-center shrink-0';
+        sIcon.innerHTML = '<i data-lucide="eye" class="w-3.5 h-3.5"></i>';
+        sBtn.textContent = 'Login';
+        sBtn.className = 'px-2.5 py-1 rounded-lg bg-gold-500 hover:bg-gold-600 text-navy-950 text-[11px] font-bold shrink-0';
+        sBtn.onclick = openAuthModal;
+      }
+      refreshIcons();
+    }
+
+    function openAuthModal() {
+      document.getElementById('login-error').classList.add('hidden');
+      document.getElementById('login-user').value = '';
+      document.getElementById('login-pass').value = '';
+      openModal('modal-auth');
+      setTimeout(() => document.getElementById('login-user').focus(), 50);
+    }
+
+    async function handleAdminLogin(e) {
+      e.preventDefault();
+      const u = document.getElementById('login-user').value.trim();
+      const p = document.getElementById('login-pass').value;
+      const err = document.getElementById('login-error');
+      const gasUrl = getActiveGasUrl();
+
+      if (gasUrl) {
+        try {
+          showToast('Memverifikasi login ke Google Sheets...');
+          const res = await callGasPost({ action: 'login', auth: { user: u, pass: p } });
+          if (res.ok) {
+            isAdmin = true;
+            sessionStorage.setItem(SS_ROLE_KEY, 'admin');
+            sessionStorage.setItem(SS_AUTH_OBJ_KEY, JSON.stringify({ user: u, pass: p }));
+            localStorage.setItem(LS_AUTH_KEY, JSON.stringify({ user: u, pass: p }));
+            closeModal('modal-auth');
+            applyRoleUI();
+            renderAllDynamic();
+            showToast('Login Admin terverifikasi oleh Google Sheets.');
+            return;
+          } else {
+            err.textContent = res.error || 'Username atau password salah.';
+            err.classList.remove('hidden');
+            return;
+          }
+        } catch (ex) {
+          // Fallback ke verifikasi lokal jika jaringan bermasalah
+        }
+      }
+
+      const creds = getAdminCreds();
+      if (u === creds.user && p === creds.pass) {
+        isAdmin = true;
+        sessionStorage.setItem(SS_ROLE_KEY, 'admin');
+        sessionStorage.setItem(SS_AUTH_OBJ_KEY, JSON.stringify({ user: u, pass: p }));
+        closeModal('modal-auth');
+        applyRoleUI();
+        renderAllDynamic();
+        showToast('Berhasil masuk sebagai Administrator.');
+      } else {
+        err.textContent = 'Username atau password salah. (Default: admin / admin2026)';
+        err.classList.remove('hidden');
+      }
+    }
+
+    function logoutAdmin() {
+      isAdmin = false;
+      sessionStorage.removeItem(SS_ROLE_KEY);
+      sessionStorage.removeItem(SS_AUTH_OBJ_KEY);
+      applyRoleUI();
+      if (!document.getElementById('mod-admin').classList.contains('hidden')) {
+        switchModule('overview');
+      }
+      renderAllDynamic();
+      showToast('Anda kembali ke Mode Guest (Read-Only).');
+    }
+
+    async function loadMasterData() {
+      let sourceLabel = 'Embedded';
+      // 1. Muat data/uupk-data.json dari GitHub Pages/Server (termasuk gasApiUrl publik)
+      try {
+        const res = await fetch('./data/uupk-data.json?v=' + Date.now());
+        if (res.ok) {
+          const remote = await res.json();
+          if (remote && remote.bankData) {
+            APP_DATA = remote;
+            sourceLabel = 'GitHub JSON';
+          }
+        }
+      } catch (e) {}
+
+      // 2. Jika GAS_API_URL tersedia, tarik data REAL-TIME dari Google Sheets (berlaku untuk Guest & Admin)
+      const gasUrl = getActiveGasUrl();
+      if (gasUrl) {
+        try {
+          const gRes = await fetch(gasUrl + (gasUrl.includes('?') ? '&' : '?') + 't=' + Date.now());
+          if (gRes.ok) {
+            const payload = await gRes.json();
+            if (payload && payload.ok) {
+              if (!payload.isEmpty && payload.data) {
+                APP_DATA = {
+                  meta: Object.assign({}, APP_DATA.meta, payload.data.meta || {}, { gasApiUrl: gasUrl }),
+                  bankData: payload.data.bankData || [],
+                  regulasi: payload.data.regulasi || [],
+                  turunan: payload.data.turunan || [],
+                  pidana: payload.data.pidana || []
+                };
+              }
+              updateGasStatusUI(true, 'Google Sheets');
+              applyMetaUI();
+              return;
+            }
+          }
+        } catch (e) {
+          console.warn('Gagal tarik data dari GAS, fallback ke lokal/JSON:', e);
+        }
+      }
+
+      // 3. Jika belum pakai GAS, cek edit lokal di localStorage
+      try {
+        const localStr = localStorage.getItem(LS_DATA_KEY);
+        if (localStr) {
+          const parsed = JSON.parse(localStr);
+          if (parsed && parsed.bankData) {
+            APP_DATA = parsed;
+            sourceLabel = 'Local Edit';
+            document.getElementById('unsaved-indicator').classList.remove('hidden');
+          }
+        }
+      } catch (e) {}
+
+      updateGasStatusUI(false, sourceLabel);
+      applyMetaUI();
+    }
+
+    async function persistLocalData() {
+      APP_DATA.meta.lastUpdated = new Date().toISOString().slice(0, 10);
+      const gasUrl = getActiveGasUrl();
+      if (gasUrl) APP_DATA.meta.gasApiUrl = gasUrl;
+
+      localStorage.setItem(LS_DATA_KEY, JSON.stringify(APP_DATA));
+      applyMetaUI();
+      renderAllDynamic();
+
+      // Auto-sync real-time ke Google Sheets bila terhubung
+      if (gasUrl && isAdmin) {
+        try {
+          showToast('Menyinkronkan perubahan ke Google Sheets...');
+          const res = await callGasPost({ action: 'saveAll', auth: getAdminCreds(), data: APP_DATA });
+          if (res.ok) {
+            localStorage.removeItem(LS_DATA_KEY);
+            document.getElementById('unsaved-indicator').classList.add('hidden');
+            updateGasStatusUI(true, 'Google Sheets');
+            showToast('Tersimpan & tersinkron real-time ke Google Sheets!');
+          } else {
+            document.getElementById('unsaved-indicator').classList.remove('hidden');
+            showToast('Gagal sync Sheets: ' + (res.error || 'Cek kredensial/URL'));
+          }
+        } catch (err) {
+          document.getElementById('unsaved-indicator').classList.remove('hidden');
+          showToast('Tersimpan lokal (Sheets tidak terjangkau).');
+        }
+      } else {
+        document.getElementById('data-source-badge').textContent = 'Local Edit';
+        document.getElementById('unsaved-indicator').classList.remove('hidden');
+      }
+    }
+
+    async function saveAndTestGasUrl() {
+      if (!isAdmin) return openAuthModal();
+      const url = (document.getElementById('cfg-gas-url')?.value || '').trim();
+      if (!url || !url.startsWith('https://script.google.com/')) {
+        alert('Masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/ dan diakhiri /exec).');
+        return;
+      }
+      showToast('Menguji koneksi ke Google Apps Script...');
+      try {
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now());
+        const json = await res.json();
+        if (json && json.ok) {
+          localStorage.setItem(LS_GAS_URL_KEY, url);
+          APP_DATA.meta.gasApiUrl = url;
+          updateGasStatusUI(true, 'Google Sheets');
+          if (json.isEmpty) {
+            showToast('Terhubung! Sheet masih kosong — klik "Push Data Awal ke Sheets".');
+          } else {
+            showToast('Terhubung ke Google Sheets! Data berhasil diverifikasi.');
+          }
+        } else {
+          alert('Koneksi merespons error: ' + (json.error || 'Tidak diketahui'));
+        }
+      } catch (err) {
+        alert('Gagal menghubungi URL GAS. Pastikan Deployment diset ke "Who has access: Anyone (Siapa saja)".\nDetail: ' + err.message);
+      }
+    }
+
+    async function pushAllToSheets() {
+      if (!isAdmin) return openAuthModal();
+      const url = getActiveGasUrl();
+      if (!url) return alert('Isi dan klik "Simpan & Tes Koneksi" URL Google Apps Script terlebih dahulu.');
+      showToast('Mengirim seluruh data ke Google Sheets...');
+      try {
+        const res = await callGasPost({ action: 'saveAll', auth: getAdminCreds(), data: APP_DATA });
+        if (res.ok) {
+          localStorage.removeItem(LS_DATA_KEY);
+          document.getElementById('unsaved-indicator').classList.add('hidden');
+          updateGasStatusUI(true, 'Google Sheets');
+          showToast('Sukses! Seluruh Bank Data, Regulasi, Turunan & Pidana sudah masuk Google Sheets.');
+        } else {
+          alert('Gagal push ke Sheets: ' + (res.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Error saat push ke Sheets: ' + err.message);
+      }
+    }
+
+    async function pullFromSheets() {
+      const url = getActiveGasUrl();
+      if (!url) return alert('URL Google Apps Script belum diatur.');
+      localStorage.removeItem(LS_DATA_KEY);
+      await loadMasterData();
+      renderAllDynamic();
+      showToast('Data terbaru berhasil ditarik dari Google Sheets.');
+    }
+
+    function disconnectGasUrl() {
+      if (!confirm('Putus koneksi Google Sheets lokal di browser ini?')) return;
+      localStorage.removeItem(LS_GAS_URL_KEY);
+      APP_DATA.meta.gasApiUrl = '';
+      const inp = document.getElementById('cfg-gas-url');
+      if (inp) inp.value = '';
+      updateGasStatusUI(false, 'Local');
+      showToast('Koneksi Google Sheets lokal diputus.');
+    }
+
+    function applyMetaUI() {
+      if (APP_DATA.meta) {
+        document.getElementById('brand-title').textContent = APP_DATA.meta.appTitle || 'UUPK 27/2026';
+        document.getElementById('announcement-text').textContent = APP_DATA.meta.announcement || '';
+        const cfgTitle = document.getElementById('cfg-title');
+        if (cfgTitle) {
+          cfgTitle.value = APP_DATA.meta.appTitle || '';
+          document.getElementById('cfg-announcement').value = APP_DATA.meta.announcement || '';
+          document.getElementById('cfg-user').value = getAdminCreds().user;
+          const inpGas = document.getElementById('cfg-gas-url');
+          if (inpGas && !inpGas.value) inpGas.value = getActiveGasUrl();
+        }
+      }
+      document.getElementById('kpi-bankdata').textContent = APP_DATA.bankData.length;
+      document.getElementById('badge-bankdata-count').textContent = APP_DATA.bankData.length;
+      document.getElementById('kpi-pidana').textContent = APP_DATA.pidana.length;
+      document.getElementById('adm-stat-bd').textContent = APP_DATA.bankData.length;
+      document.getElementById('adm-stat-reg').textContent = APP_DATA.regulasi.length;
+      document.getElementById('adm-stat-tur').textContent = APP_DATA.turunan.length;
+      document.getElementById('adm-stat-pid').textContent = APP_DATA.pidana.length;
+    }
+
+    // -----------------------------------------------------------------------
+    // BANK DATA KETENAGAKERJAAN (VIEW + ADMIN CRUD)
+    // -----------------------------------------------------------------------
+    function renderBankData() {
+      const q = (document.getElementById('bd-search')?.value || '').toLowerCase();
+      const kat = document.getElementById('bd-filter-kat')?.value || 'ALL';
+      const jenis = document.getElementById('bd-filter-jenis')?.value || 'ALL';
+      const status = document.getElementById('bd-filter-status')?.value || 'ALL';
+
+      const list = APP_DATA.bankData.filter(d =>
+        (kat === 'ALL' || d.kategori === kat) &&
+        (jenis === 'ALL' || d.jenis === jenis) &&
+        (status === 'ALL' || d.status === status) &&
+        (d.judul.toLowerCase().includes(q) || d.nomor.toLowerCase().includes(q) || d.ringkasan.toLowerCase().includes(q) || (d.pasalKunci || '').toLowerCase().includes(q))
+      );
+
+      document.getElementById('bankdata-count-label').textContent = `Menampilkan ${list.length} dari ${APP_DATA.bankData.length} dokumen`;
+      const grid = document.getElementById('bankdata-grid');
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-10 text-center border border-slate-200 text-slate-400 text-xs">Tidak ada dokumen Bank Data yang cocok dengan filter pencarian.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(d => {
+        const stCls = d.status === 'Berlaku' ? 'bg-emerald-100 text-emerald-800' :
+                      d.status === 'Berlaku Sementara' ? 'bg-amber-100 text-amber-800' :
+                      d.status === 'Dicabut' ? 'bg-rose-100 text-rose-800' : 'bg-blue-100 text-blue-800';
+        return `
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <span class="px-2 py-0.5 rounded-md bg-navy-900 text-gold-400 text-[10px] font-bold">${escapeHtml(d.nomor)}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${stCls}">${escapeHtml(d.status)}</span>
+              </div>
+              <h4 class="text-xs font-extrabold text-navy-900 leading-snug mb-1.5">${escapeHtml(d.judul)}</h4>
+              <div class="flex flex-wrap gap-1.5 mb-2">
+                <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-semibold">${escapeHtml(d.jenis)}</span>
+                <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 text-[10px] font-semibold">${escapeHtml(d.kategori)}</span>
+                <span class="px-2 py-0.5 rounded bg-slate-50 text-slate-500 text-[10px]">${d.tahun}</span>
+              </div>
+              <p class="text-[11px] text-slate-600 leading-relaxed line-clamp-3">${escapeHtml(d.ringkasan)}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+              <button onclick="viewBankDataDetail('${d.id}')" class="text-xs font-bold text-teal-700 hover:text-teal-900 inline-flex items-center gap-1">
+                <span>Baca Detail</span> <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+              <div class="admin-only items-center gap-1">
+                <button onclick="openBankDataModal('${d.id}')" class="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800" title="Edit"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+                <button onclick="deleteBankData('${d.id}')" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700" title="Hapus"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      refreshIcons();
+    }
+
+    function viewBankDataDetail(id) {
+      const d = APP_DATA.bankData.find(x => x.id === id);
+      if (!d) return;
+      document.getElementById('bdd-title').textContent = d.judul;
+      document.getElementById('bdd-badges').innerHTML = `
+        <span class="px-2.5 py-0.5 rounded-md bg-navy-900 text-gold-400 text-[10px] font-bold">${escapeHtml(d.nomor)}</span>
+        <span class="px-2.5 py-0.5 rounded-md bg-teal-100 text-teal-900 text-[10px] font-bold">${escapeHtml(d.kategori)}</span>
+        <span class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-bold">${escapeHtml(d.jenis)} • ${d.tahun}</span>
+        <span class="px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-bold">${escapeHtml(d.status)}</span>
+      `;
+      document.getElementById('bdd-ringkasan').textContent = d.ringkasan;
+      document.getElementById('bdd-pasal').textContent = d.pasalKunci || '-';
+      document.getElementById('bdd-meta').textContent = `ID Dokumen: ${d.id}`;
+      const linkEl = document.getElementById('bdd-link');
+      if (d.link && d.link.startsWith('#')) {
+        linkEl.href = 'javascript:void(0)';
+        linkEl.target = '';
+        linkEl.onclick = () => { closeModal('modal-bd-detail'); switchModule(d.link.replace('#', '')); };
+      } else {
+        linkEl.href = d.link || 'https://jdih.kemnaker.go.id/';
+        linkEl.target = '_blank';
+        linkEl.onclick = null;
+      }
+      openModal('modal-bd-detail');
+      refreshIcons();
+    }
+
+    function openBankDataModal(id = null) {
+      if (!isAdmin) return openAuthModal();
+      const d = id ? APP_DATA.bankData.find(x => x.id === id) : null;
+      document.getElementById('bdf-title').textContent = d ? 'Edit Dokumen Bank Data' : 'Tambah Dokumen Bank Data Baru';
+      document.getElementById('bdf-id').value = d ? d.id : '';
+      document.getElementById('bdf-judul').value = d ? d.judul : '';
+      document.getElementById('bdf-nomor').value = d ? d.nomor : '';
+      document.getElementById('bdf-tahun').value = d ? d.tahun : 2026;
+      document.getElementById('bdf-jenis').value = d ? d.jenis : 'Undang-Undang';
+      document.getElementById('bdf-kategori').value = d ? d.kategori : 'Regulasi Umum';
+      document.getElementById('bdf-status').value = d ? d.status : 'Berlaku';
+      document.getElementById('bdf-ringkasan').value = d ? d.ringkasan : '';
+      document.getElementById('bdf-pasal').value = d ? (d.pasalKunci || '') : '';
+      document.getElementById('bdf-link').value = d ? (d.link || '') : '';
+      openModal('modal-bd-form');
+    }
+
+    function saveBankDataForm(e) {
+      e.preventDefault();
+      if (!isAdmin) return;
+      const id = document.getElementById('bdf-id').value;
+      const item = {
+        id: id || ('BD-' + String(Date.now()).slice(-4)),
+        judul: document.getElementById('bdf-judul').value.trim(),
+        nomor: document.getElementById('bdf-nomor').value.trim(),
+        tahun: parseInt(document.getElementById('bdf-tahun').value) || 2026,
+        jenis: document.getElementById('bdf-jenis').value,
+        kategori: document.getElementById('bdf-kategori').value,
+        status: document.getElementById('bdf-status').value,
+        ringkasan: document.getElementById('bdf-ringkasan').value.trim(),
+        pasalKunci: document.getElementById('bdf-pasal').value.trim(),
+        link: document.getElementById('bdf-link').value.trim() || 'https://jdih.kemnaker.go.id/'
+      };
+      if (id) {
+        const idx = APP_DATA.bankData.findIndex(x => x.id === id);
+        if (idx >= 0) APP_DATA.bankData[idx] = item;
+      } else {
+        APP_DATA.bankData.unshift(item);
+      }
+      closeModal('modal-bd-form');
+      persistLocalData();
+      showToast('Dokumen Bank Data berhasil disimpan.');
+    }
+
+    function deleteBankData(id) {
+      if (!isAdmin) return;
+      if (!confirm('Hapus dokumen ini dari Bank Data Ketenagakerjaan?')) return;
+      APP_DATA.bankData = APP_DATA.bankData.filter(x => x.id !== id);
+      persistLocalData();
+      showToast('Dokumen Bank Data dihapus.');
+    }
+
+    // -----------------------------------------------------------------------
+    // REGULASI, TURUNAN, & PIDANA (RENDER + ADMIN CRUD)
+    // -----------------------------------------------------------------------
+    function renderRegulasiTable() {
+      const q = (document.getElementById('search-regulasi')?.value || '').toLowerCase();
+      const st = document.getElementById('filter-status-regulasi')?.value || 'ALL';
+      const filtered = APP_DATA.regulasi.filter(r => (st === 'ALL' || r.status === st) && (r.nama.toLowerCase().includes(q) || r.ket.toLowerCase().includes(q)));
+      document.getElementById('tbody-regulasi').innerHTML = filtered.map((r, i) => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 text-center font-bold text-slate-500">${i + 1}</td>
+          <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(r.nama)}</td>
+          <td class="py-3 px-4 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getStatusBadge(r.status)}">${escapeHtml(r.status)}</span></td>
+          <td class="py-3 px-4 text-slate-600 leading-relaxed">${escapeHtml(r.ket)}</td>
+          <td class="py-3 px-3 text-center admin-only-cell whitespace-nowrap">
+            <button onclick="openRegulasiModal(${r.id})" class="p-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteGeneric('regulasi', ${r.id})" class="p-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      refreshIcons();
+    }
+
+    function renderTurunanTable() {
+      const q = (document.getElementById('search-turunan')?.value || '').toLowerCase();
+      const jn = document.getElementById('filter-jenis-turunan')?.value || 'ALL';
+      const filtered = APP_DATA.turunan.filter(t => (jn === 'ALL' || t.jenis === jn) && (t.klaster.toLowerCase().includes(q) || t.fokus.toLowerCase().includes(q)));
+      document.getElementById('tbody-turunan').innerHTML = filtered.map(t => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-semibold text-navy-900">${escapeHtml(t.klaster)}</td>
+          <td class="py-3 px-4 text-center"><span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${getJenisBadge(t.jenis)}">${escapeHtml(t.jenis)}</span></td>
+          <td class="py-3 px-4 text-slate-600">${escapeHtml(t.eksisting)}</td>
+          <td class="py-3 px-4 text-slate-700 leading-relaxed">${escapeHtml(t.fokus)}</td>
+          <td class="py-3 px-3 text-center admin-only-cell whitespace-nowrap">
+            <button onclick="openTurunanModal(${t.id})" class="p-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteGeneric('turunan', ${t.id})" class="p-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      refreshIcons();
+    }
+
+    function renderPidanaTable() {
+      const q = (document.getElementById('search-pidana')?.value || '').toLowerCase();
+      const korp = document.getElementById('filter-korp')?.value || 'ALL';
+      const kat = document.getElementById('filter-kat')?.value || 'ALL';
+      const filtered = APP_DATA.pidana.filter(p =>
+        (korp === 'ALL' || p.isKorp === korp) &&
+        (kat === 'ALL' || (p.kat || []).includes(kat) || (p.kat || []).includes('ALL')) &&
+        (p.pasal.toLowerCase().includes(q) || p.subjek.toLowerCase().includes(q) || p.perbuatan.toLowerCase().includes(q))
+      );
+      document.getElementById('pidana-count').textContent = `Menampilkan ${filtered.length} dari ${APP_DATA.pidana.length} pasal`;
+      document.getElementById('tbody-pidana').innerHTML = filtered.map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-3 px-4 font-bold text-navy-900 whitespace-nowrap">${escapeHtml(p.pasal)}</td>
+          <td class="py-3 px-4 font-medium text-slate-700">${escapeHtml(p.subjek)}</td>
+          <td class="py-3 px-4 text-slate-700 leading-relaxed">${escapeHtml(p.perbuatan)}</td>
+          <td class="py-3 px-4 text-slate-700 font-medium">${escapeHtml(p.orang)}</td>
+          <td class="py-3 px-4 ${p.isKorp === 'YA' ? 'bg-rose-50/50 text-rose-900 font-semibold' : 'text-slate-400'}">${escapeHtml(p.korp)}</td>
+          <td class="py-3 px-3 text-center admin-only-cell whitespace-nowrap">
+            <button onclick="openPidanaModal(${p.id})" class="p-1 rounded bg-amber-50 text-amber-800 hover:bg-amber-100 mr-1"><i data-lucide="pencil" class="w-3.5 h-3.5"></i></button>
+            <button onclick="deleteGeneric('pidana', ${p.id})" class="p-1 rounded bg-rose-50 text-rose-700 hover:bg-rose-100"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+          </td>
+        </tr>
+      `).join('');
+      refreshIcons();
+    }
+
+    function openRegulasiModal(id = null) {
+      if (!isAdmin) return openAuthModal();
+      const r = id ? APP_DATA.regulasi.find(x => x.id === id) : null;
+      genericEditCtx = { type: 'regulasi', id };
+      document.getElementById('gf-title').textContent = r ? 'Edit Status Regulasi' : 'Tambah Regulasi Baru';
+      document.getElementById('gf-form').innerHTML = `
+        <div><label class="block font-semibold mb-1">Nama Regulasi *</label><input id="g-nama" required value="${escapeAttr(r?.nama || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-semibold mb-1">Status</label><select id="g-status" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['Berlaku','Berlaku Sementara','Terdampak / Transisi','Dicabut Sebagian','Dicabut Seluruhnya','Acuan Terkait','Standar Internasional'].map(s => `<option ${r?.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="block font-semibold mb-1">Keterangan & Implikasi *</label><textarea id="g-ket" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300">${escapeHtml(r?.ket || '')}</textarea></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-generic-form')" class="flex-1 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-teal-700 text-white font-bold">Simpan</button></div>
+      `;
+      openModal('modal-generic-form');
+    }
+
+    function openTurunanModal(id = null) {
+      if (!isAdmin) return openAuthModal();
+      const t = id ? APP_DATA.turunan.find(x => x.id === id) : null;
+      genericEditCtx = { type: 'turunan', id };
+      document.getElementById('gf-title').textContent = t ? 'Edit Mandat Turunan' : 'Tambah Mandat Turunan';
+      document.getElementById('gf-form').innerHTML = `
+        <div><label class="block font-semibold mb-1">Klaster & Pasal *</label><input id="g-klaster" required value="${escapeAttr(t?.klaster || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-semibold mb-1">Jenis</label><select id="g-jenis" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white">${['PP','Permenaker','UU Tersendiri','Penetapan Presiden'].map(s => `<option ${t?.jenis===s?'selected':''}>${s}</option>`).join('')}</select></div>
+        <div><label class="block font-semibold mb-1">Acuan Eksisting</label><input id="g-eks" value="${escapeAttr(t?.eksisting || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-semibold mb-1">Fokus Materi *</label><textarea id="g-fokus" rows="3" required class="w-full px-3 py-2 rounded-lg border border-slate-300">${escapeHtml(t?.fokus || '')}</textarea></div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-generic-form')" class="flex-1 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-teal-700 text-white font-bold">Simpan</button></div>
+      `;
+      openModal('modal-generic-form');
+    }
+
+    function openPidanaModal(id = null) {
+      if (!isAdmin) return openAuthModal();
+      const p = id ? APP_DATA.pidana.find(x => x.id === id) : null;
+      genericEditCtx = { type: 'pidana', id };
+      document.getElementById('gf-title').textContent = p ? 'Edit Pasal Pidana' : 'Tambah Pasal Pidana';
+      document.getElementById('gf-form').innerHTML = `
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Pasal *</label><input id="g-pasal" required value="${escapeAttr(p?.pasal || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="block font-semibold mb-1">Menyasar Korporasi?</label><select id="g-iskorp" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white"><option value="YA" ${p?.isKorp==='YA'?'selected':''}>YA</option><option value="TIDAK" ${p?.isKorp==='TIDAK'?'selected':''}>TIDAK</option></select></div>
+        </div>
+        <div><label class="block font-semibold mb-1">Subjek Hukum *</label><input id="g-subjek" required value="${escapeAttr(p?.subjek || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        <div><label class="block font-semibold mb-1">Perbuatan yang Dipidana *</label><textarea id="g-perbuatan" rows="2" required class="w-full px-3 py-2 rounded-lg border border-slate-300">${escapeHtml(p?.perbuatan || '')}</textarea></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-semibold mb-1">Ancaman Perseorangan *</label><input id="g-orang" required value="${escapeAttr(p?.orang || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+          <div><label class="block font-semibold mb-1">Pidana Korporasi *</label><input id="g-korp" required value="${escapeAttr(p?.korp || '')}" class="w-full px-3 py-2 rounded-lg border border-slate-300" /></div>
+        </div>
+        <div class="flex gap-2 pt-2"><button type="button" onclick="closeModal('modal-generic-form')" class="flex-1 py-2 rounded-xl bg-slate-100 font-semibold">Batal</button><button type="submit" class="flex-1 py-2 rounded-xl bg-rose-700 text-white font-bold">Simpan</button></div>
+      `;
+      openModal('modal-generic-form');
+    }
+
+    function saveGenericForm(e) {
+      e.preventDefault();
+      if (!isAdmin || !genericEditCtx) return;
+      const { type, id } = genericEditCtx;
+      const newId = id || Date.now();
+      if (type === 'regulasi') {
+        const obj = { id: newId, nama: document.getElementById('g-nama').value.trim(), status: document.getElementById('g-status').value, ket: document.getElementById('g-ket').value.trim() };
+        if (id) { const idx = APP_DATA.regulasi.findIndex(x => x.id === id); if (idx >= 0) APP_DATA.regulasi[idx] = obj; } else APP_DATA.regulasi.push(obj);
+      } else if (type === 'turunan') {
+        const obj = { id: newId, klaster: document.getElementById('g-klaster').value.trim(), jenis: document.getElementById('g-jenis').value, eksisting: document.getElementById('g-eks').value.trim(), fokus: document.getElementById('g-fokus').value.trim() };
+        if (id) { const idx = APP_DATA.turunan.findIndex(x => x.id === id); if (idx >= 0) APP_DATA.turunan[idx] = obj; } else APP_DATA.turunan.push(obj);
+      } else if (type === 'pidana') {
+        const obj = { id: newId, pasal: document.getElementById('g-pasal').value.trim(), subjek: document.getElementById('g-subjek').value.trim(), perbuatan: document.getElementById('g-perbuatan').value.trim(), orang: document.getElementById('g-orang').value.trim(), korp: document.getElementById('g-korp').value.trim(), isKorp: document.getElementById('g-iskorp').value, kat: ['ALL'] };
+        if (id) { const idx = APP_DATA.pidana.findIndex(x => x.id === id); if (idx >= 0) APP_DATA.pidana[idx] = obj; } else APP_DATA.pidana.push(obj);
+      }
+      closeModal('modal-generic-form');
+      persistLocalData();
+      showToast('Data berhasil diperbarui.');
+    }
+
+    function deleteGeneric(type, id) {
+      if (!isAdmin) return;
+      if (!confirm('Hapus data ini secara permanen dari sesi lokal?')) return;
+      APP_DATA[type] = APP_DATA[type].filter(x => x.id !== id);
+      persistLocalData();
+      showToast('Data berhasil dihapus.');
+    }
+
+    // -----------------------------------------------------------------------
+    // ADMIN TOOLS: EXPORT JSON, IMPORT JSON, CSV, SETTINGS, RESET
+    // -----------------------------------------------------------------------
+    function downloadMasterJSON() {
+      const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'uupk-data.json';
+      a.click();
+      showToast('File uupk-data.json diunduh. Unggah ke folder data/ di GitHub!');
+    }
+
+    function importMasterJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed.bankData || !parsed.regulasi) throw new Error('Struktur JSON tidak valid');
+          APP_DATA = parsed;
+          persistLocalData();
+          showToast('Database JSON berhasil di-import!');
+        } catch (err) {
+          alert('Gagal import JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function exportBankDataCSV() {
+      const headers = ['ID', 'Nomor', 'Judul', 'Tahun', 'Jenis', 'Kategori', 'Status', 'Ringkasan', 'Pasal Kunci', 'Link'];
+      const rows = APP_DATA.bankData.map(d => [d.id, d.nomor, d.judul, d.tahun, d.jenis, d.kategori, d.status, d.ringkasan, d.pasalKunci || '', d.link || ''].map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','));
+      const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'bank-data-ketenagakerjaan.csv';
+      a.click();
+      showToast('Bank Data Ketenagakerjaan berhasil diekspor ke CSV.');
+    }
+
+    async function saveAdminSettings() {
+      if (!isAdmin) return;
+      APP_DATA.meta.appTitle = document.getElementById('cfg-title').value.trim() || 'UUPK 27/2026';
+      APP_DATA.meta.announcement = document.getElementById('cfg-announcement').value.trim();
+      const newUser = document.getElementById('cfg-user').value.trim();
+      const newPass = document.getElementById('cfg-pass').value;
+      const oldCreds = getAdminCreds();
+      const updatedCreds = { user: newUser || oldCreds.user, pass: newPass || oldCreds.pass };
+
+      if (getActiveGasUrl() && (updatedCreds.user !== oldCreds.user || updatedCreds.pass !== oldCreds.pass)) {
+        try {
+          const r = await callGasPost({ action: 'updateCreds', auth: oldCreds, newUser: updatedCreds.user, newPass: updatedCreds.pass });
+          if (!r.ok) alert('Gagal update password di Sheets: ' + r.error);
+        } catch (e) {}
+      }
+
+      localStorage.setItem(LS_AUTH_KEY, JSON.stringify(updatedCreds));
+      sessionStorage.setItem(SS_AUTH_OBJ_KEY, JSON.stringify(updatedCreds));
+      document.getElementById('cfg-pass').value = '';
+      await persistLocalData();
+      showToast('Pengaturan aplikasi & kredensial Admin disimpan.');
+    }
+
+    function resetAllData() {
+      if (!isAdmin) return;
+      if (!confirm('Reset seluruh data ke kondisi bawaan? Perubahan lokal yang belum di-export akan hilang.')) return;
+      localStorage.removeItem(LS_DATA_KEY);
+      APP_DATA = JSON.parse(JSON.stringify(DEFAULT_DATA));
+      document.getElementById('unsaved-indicator').classList.add('hidden');
+      document.getElementById('data-source-badge').textContent = 'Default';
+      applyMetaUI();
+      renderAllDynamic();
+      showToast('Data dikembalikan ke kondisi bawaan.');
+    }
+
+    // -----------------------------------------------------------------------
+    // OTHER MODULES (KOMPARASI, PPNS, BPJS, K3, KASUS, UM, DCP, CHECKLIST)
+    // -----------------------------------------------------------------------
+    function renderKomparasiTable() {
+      const q = (document.getElementById('search-komparasi')?.value || '').toLowerCase();
+      document.getElementById('tbody-komparasi').innerHTML = KOMPARASI_DATA.filter(k =>
+        k.aspek.toLowerCase().includes(q) || k.uutk.toLowerCase().includes(q) || k.uuck.toLowerCase().includes(q) || k.uupk.toLowerCase().includes(q)
+      ).map(k => `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-navy-900 bg-slate-50/70">${k.aspek}</td><td class="py-3 px-4 text-slate-600">${k.uutk}</td><td class="py-3 px-4 text-slate-600">${k.uuck}</td><td class="py-3 px-4 font-medium text-teal-950 bg-teal-50/40">${k.uupk}</td></tr>`).join('');
+    }
+
+    function filterPPNS(mode) {
+      ['ALL', 'BARU', 'LAMA'].forEach(m => {
+        const b = document.getElementById('ppns-btn-' + m);
+        if (b) b.className = m === mode ? 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-teal-700 text-white' : 'px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-700';
+      });
+      const list = PPNS_DATA.filter(p => mode === 'ALL' || (mode === 'BARU' ? p.baru : !p.baru));
+      document.getElementById('grid-ppns').innerHTML = list.map(p => `
+        <div class="p-3.5 rounded-xl border ${p.baru ? 'bg-amber-50/50 border-amber-200' : 'bg-slate-50 border-slate-200'}">
+          <div class="flex items-center justify-between mb-1.5"><span class="w-6 h-6 rounded-md bg-navy-900 text-gold-400 text-xs font-bold flex items-center justify-center uppercase">${p.huruf}</span><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${p.baru ? 'bg-amber-200 text-amber-900' : 'bg-teal-100 text-teal-800'}">${p.baru ? 'Baru' : 'Diperkuat'}</span></div>
+          <p class="text-xs text-slate-700 leading-relaxed">${p.teks}</p>
+        </div>
+      `).join('');
+    }
+
+    function calcBPJS() {
+      const wage = parseFloat(document.getElementById('bpjs-wage')?.value) || 0;
+      const jkkRate = parseFloat(document.getElementById('bpjs-jkk')?.value) || 0.54;
+      const jknBase = Math.min(wage, 12000000), jpBase = Math.min(wage, 10547400);
+      const rows = [
+        { nama: 'JKN (BPJS Kesehatan)', base: jknBase, comp: jknBase * 0.04, emp: jknBase * 0.01 },
+        { nama: `JKK (${jkkRate}%)`, base: wage, comp: wage * (jkkRate / 100), emp: 0 },
+        { nama: 'JKM (Kematian)', base: wage, comp: wage * 0.003, emp: 0 },
+        { nama: 'JHT (Hari Tua)', base: wage, comp: wage * 0.037, emp: wage * 0.02 },
+        { nama: 'JP (Pensiun)', base: jpBase, comp: jpBase * 0.02, emp: jpBase * 0.01 },
+        { nama: 'JKP (Kehilangan Kerja)', base: wage, comp: 0, emp: 0 }
+      ];
+      const totC = rows.reduce((s, r) => s + r.comp, 0), totE = rows.reduce((s, r) => s + r.emp, 0);
+      document.getElementById('bpjs-tot-comp').textContent = formatRp(totC);
+      document.getElementById('bpjs-tot-emp').textContent = formatRp(totE);
+      document.getElementById('bpjs-tot-all').textContent = formatRp(totC + totE);
+      document.getElementById('tbody-bpjs-calc').innerHTML = rows.map(r => `<tr><td class="py-2.5 px-3 font-semibold text-navy-900">${r.nama}</td><td class="py-2.5 px-3">${formatRp(r.base)}</td><td class="py-2.5 px-3 text-right font-semibold text-teal-800">${formatRp(r.comp)}</td><td class="py-2.5 px-3 text-right font-semibold text-amber-700">${formatRp(r.emp)}</td><td class="py-2.5 px-3 text-right font-bold">${formatRp(r.comp + r.emp)}</td></tr>`).join('');
+    }
+
+    function evalK3Status() {
+      const emp = parseInt(document.getElementById('k3-emp')?.value) || 0;
+      const risk = document.getElementById('k3-risk')?.value || 'RENDAH';
+      const box = document.getElementById('k3-status-box');
+      const wajib = emp >= 100 || risk === 'TINGGI';
+      box.className = wajib ? 'p-3.5 rounded-xl border bg-amber-50 border-amber-300 text-amber-950 text-xs' : 'p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-950 text-xs';
+      box.innerHTML = wajib
+        ? '<div class="font-extrabold mb-1">STATUS: WAJIB SMK3 TERINTEGRASI</div>Memenuhi syarat ≥100 pekerja atau risiko tinggi (Pasal 130 ayat 3) & wajib Komite K3.'
+        : '<div class="font-extrabold mb-1">STATUS: WAJIB K3 DASAR</div>Tetap wajib menerapkan K3 dasar (Ps 128) dan membentuk Komite K3 (Ps 131).';
+    }
+
+    function toggleK3Check(idx) { K3_AUDIT_ITEMS[idx].checked = !K3_AUDIT_ITEMS[idx].checked; renderK3Audit(); }
+    function renderK3Audit() {
+      const done = K3_AUDIT_ITEMS.filter(i => i.checked).length;
+      const pct = Math.round((done / K3_AUDIT_ITEMS.length) * 100);
+      document.getElementById('k3-score-badge').textContent = `${done} / ${K3_AUDIT_ITEMS.length} (${pct}%)`;
+      document.getElementById('k3-score-bar').style.width = `${pct}%`;
+      document.getElementById('k3-audit-list').innerHTML = K3_AUDIT_ITEMS.map((item, idx) => `
+        <label onclick="toggleK3Check(${idx})" class="cursor-pointer p-3 rounded-xl border flex items-start gap-3 ${item.checked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'}">
+          <input type="checkbox" ${item.checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleK3Check(${idx})" class="mt-0.5 w-4 h-4 accent-teal-700" />
+          <div class="text-xs">${item.teks}</div>
+        </label>
+      `).join('');
+    }
+
+    function selectKasus(idx) {
+      const k = KASUS_SCENARIOS[idx];
+      document.getElementById('kasus-selector').innerHTML = KASUS_SCENARIOS.map((item, i) => `
+        <button onclick="selectKasus(${i})" class="w-full text-left px-4 py-3 rounded-xl text-xs font-semibold border ${i === idx ? 'bg-teal-700 text-white border-teal-700 shadow-md' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">${item.judul}</button>
+      `).join('');
+      document.getElementById('kasus-output').innerHTML = `
+        <div class="flex flex-wrap justify-between gap-2 border-b border-slate-200 pb-3"><h4 class="text-sm font-extrabold text-navy-900">${k.judul}</h4><span class="px-3 py-1 rounded-full text-[11px] font-bold border ${k.badgeColor}">${k.klasifikasi}</span></div>
+        <div class="p-3 rounded-xl bg-white border border-slate-200"><div class="text-[10px] font-bold uppercase text-teal-700 mb-1">Pasal Rujukan</div><p class="text-xs font-semibold text-navy-900">${k.pasal}</p></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200"><div class="text-[10px] font-bold uppercase mb-2">Bukti Wajib</div><ul class="space-y-1 text-xs list-disc pl-4">${k.bukti.map(b => `<li>${b}</li>`).join('')}</ul></div>
+          <div class="p-3.5 rounded-xl bg-white border border-slate-200"><div class="text-[10px] font-bold uppercase text-teal-700 mb-2">Alur Langkah</div><ol class="space-y-1 text-xs list-decimal pl-4">${k.langkah.map(l => `<li>${l}</li>`).join('')}</ol></div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950"><strong>Mitigasi:</strong> ${k.mitigasi}</div>
+      `;
+    }
+
+    function calcUM() {
+      const um26 = parseFloat(document.getElementById('um-2026')?.value) || 0;
+      const khl = parseFloat(document.getElementById('um-khl')?.value) || 0;
+      const inf = parseFloat(document.getElementById('um-inflasi')?.value) || 0;
+      const pe = parseFloat(document.getElementById('um-pe')?.value) || 0;
+      const alpha = parseFloat(document.getElementById('um-alpha')?.value) || 0.75;
+      document.getElementById('um-alpha-val').textContent = alpha.toFixed(2);
+      const pct = inf + (pe * alpha), adj = um26 * (pct / 100), umF = um26 + adj, finalUM = Math.max(umF, khl);
+      document.getElementById('out-um-pct').textContent = pct.toFixed(2).replace('.', ',') + '%';
+      document.getElementById('out-um-adj').textContent = formatRp(adj);
+      document.getElementById('out-um-formula').textContent = formatRp(umF);
+      document.getElementById('out-um-final').textContent = formatRp(finalUM);
+      document.getElementById('out-um-note').textContent = umF >= khl ? 'Menggunakan hasil Formula UM.' : 'Menggunakan nilai Survei KHL BPS.';
+    }
+
+    function calcDCP() {
+      const emp = parseInt(document.getElementById('dcp-emp')?.value) || 0;
+      const wage = parseFloat(document.getElementById('dcp-wage')?.value) || 0;
+      const pct = parseFloat(document.getElementById('dcp-pct')?.value) || 2.0;
+      const phk = parseFloat(document.getElementById('dcp-phk')?.value) || 0;
+      document.getElementById('dcp-pct-val').textContent = pct.toFixed(1).replace('.', ',') + '%';
+      const payroll = emp * wage, monthly = payroll * (pct / 100), y1 = monthly * 12, sisa = y1 - phk;
+      document.getElementById('out-dcp-payroll').textContent = formatRp(payroll);
+      document.getElementById('out-dcp-monthly').textContent = formatRp(monthly);
+      const box = document.getElementById('out-dcp-solvency');
+      box.className = sisa >= 0 ? 'p-4 rounded-xl border flex justify-between items-center bg-emerald-50 border-emerald-200 text-emerald-900' : 'p-4 rounded-xl border flex justify-between items-center bg-rose-50 border-rose-200 text-rose-900';
+      document.getElementById('out-dcp-solvency-desc').textContent = sisa >= 0 ? 'Tercover 100% dari saldo cadangan Tahun I.' : 'Saldo Tahun I belum mencukupi skenario PHK ini.';
+      document.getElementById('out-dcp-sisa').textContent = (sisa >= 0 ? '+ ' : '- ') + formatRp(Math.abs(sisa));
+      if (chartDCPInstance) {
+        chartDCPInstance.data.datasets[0].data = [Math.round(monthly * 6 / 1e6), Math.round(y1 / 1e6), Math.round(phk / 1e6), Math.round(monthly * 36 / 1e6)];
+        chartDCPInstance.update();
+      }
+    }
+
+    function toggleChecklistItem(id) { const item = CHECKLIST_CATEGORIES.find(c => c.id === id); if (item) item.checked = !item.checked; renderChecklist(); }
+    function setAllChecklist(val) { CHECKLIST_CATEGORIES.forEach(c => c.checked = val); renderChecklist(); }
+    function renderChecklist() {
+      let doneB = 0, doneH = 0, doneC = 0;
+      const totB = CHECKLIST_CATEGORIES.reduce((s, c) => s + c.total, 0);
+      const totH = CHECKLIST_CATEGORIES.reduce((s, c) => s + c.high, 0);
+      CHECKLIST_CATEGORIES.forEach(c => { if (c.checked) { doneB += c.total; doneH += c.high; doneC++; } });
+      const pct = Math.round((doneB / totB) * 100);
+      document.getElementById('chk-pct-label').textContent = `${pct}% (${doneB} / ${totB} Butir)`;
+      document.getElementById('chk-bar').style.width = `${pct}%`;
+      document.getElementById('chk-high-label').textContent = `${doneH} / ${totH}`;
+      document.getElementById('chk-cat-label').textContent = `${doneC} / ${CHECKLIST_CATEGORIES.length}`;
+      document.getElementById('grid-checklist').innerHTML = CHECKLIST_CATEGORIES.map(c => `
+        <label onclick="toggleChecklistItem(${c.id})" class="cursor-pointer p-3.5 rounded-xl border flex items-start gap-3 ${c.checked ? 'bg-emerald-50 border-emerald-300' : 'bg-white border-slate-200'}">
+          <input type="checkbox" ${c.checked ? 'checked' : ''} onclick="event.stopPropagation(); toggleChecklistItem(${c.id})" class="mt-0.5 w-4 h-4 accent-teal-700" />
+          <div><div class="text-xs font-bold">${c.id}. ${c.nama}</div><div class="text-[11px] text-slate-500">${c.total} Butir • <span class="text-rose-700 font-semibold">${c.high} Prioritas Tinggi</span></div></div>
+        </label>
+      `).join('');
+    }
+
+    // -----------------------------------------------------------------------
+    // CHARTS & UI UTILS
+    // -----------------------------------------------------------------------
+    function updateBankDataChart() {
+      const counts = {};
+      APP_DATA.bankData.forEach(d => { counts[d.kategori] = (counts[d.kategori] || 0) + 1; });
+      const labels = Object.keys(counts);
+      const vals = Object.values(counts);
+      const ctx = document.getElementById('chartBankData');
+      if (!ctx || !window.Chart) return;
+      if (chartBankDataInst) chartBankDataInst.destroy();
+      chartBankDataInst = new Chart(ctx, {
+        type: 'bar',
+        data: { labels, datasets: [{ label: 'Jumlah Dokumen', data: vals, backgroundColor: '#0f766e', borderRadius: 6 }] },
+        options: { responsive: true, maintainAspectRatio: false, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+      });
+    }
+
+    function initStaticCharts() {
+      if (!window.Chart) return;
+      new Chart(document.getElementById('chartMandat'), {
+        type: 'doughnut',
+        data: { labels: ['PP (22)', 'Permenaker (9)', 'UU Platform (1)', 'Penetapan Presiden (1)'], datasets: [{ data: [22, 9, 1, 1], backgroundColor: ['#0f766e', '#1e293b', '#f59e0b', '#6366f1'], borderWidth: 2, borderColor: '#fff' }] },
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } } }
+      });
+      chartDCPInstance = new Chart(document.getElementById('chartDCP'), {
+        type: 'bar',
+        data: { labels: ['6 Bln', '1 Thn', 'Uji PHK', '3 Thn'], datasets: [{ label: 'Juta Rp', data: [153, 306, 233, 918], backgroundColor: ['#14b8a6', '#0f766e', '#e11d48', '#1e293b'], borderRadius: 8 }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+      });
+    }
+
+    function renderAllDynamic() {
+      applyMetaUI();
+      renderBankData();
+      renderRegulasiTable();
+      renderTurunanTable();
+      renderPidanaTable();
+      updateBankDataChart();
+    }
+
+    function switchModule(modId) {
+      if (modId === 'admin' && !isAdmin) return openAuthModal();
+      document.querySelectorAll('.module-section').forEach(el => el.classList.add('hidden'));
+      document.getElementById('mod-' + modId)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('nav-' + modId)?.classList.add('active');
+      const m = MODULE_META[modId];
+      if (m) { document.getElementById('header-title').textContent = m.title; document.getElementById('header-subtitle').textContent = m.sub; }
+      if (modId === 'simulasi' && chartDCPInstance) setTimeout(() => chartDCPInstance.resize(), 60);
+      toggleSidebar(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleSidebar(open) {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full', !open);
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden', !open);
+    }
+
+    function openModal(id) { const m = document.getElementById(id); m.classList.remove('hidden'); m.classList.add('flex'); }
+    function closeModal(id) { const m = document.getElementById(id); m.classList.add('hidden'); m.classList.remove('flex'); }
+    function formatRp(n) { return 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID'); }
+    function escapeHtml(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function escapeAttr(s) { return escapeHtml(s); }
+    function refreshIcons() { try { if (window.lucide) lucide.createIcons(); } catch (e) {} }
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 3200);
+    }
+    function getStatusBadge(s) {
+      return ({ 'Berlaku':'bg-emerald-100 text-emerald-800 border-emerald-200', 'Berlaku Sementara':'bg-amber-100 text-amber-800 border-amber-200', 'Terdampak / Transisi':'bg-orange-100 text-orange-800 border-orange-200', 'Dicabut Sebagian':'bg-rose-100 text-rose-800 border-rose-200', 'Dicabut Seluruhnya':'bg-red-100 text-red-900 border-red-200', 'Acuan Terkait':'bg-blue-100 text-blue-800 border-blue-200', 'Standar Internasional':'bg-indigo-100 text-indigo-800 border-indigo-200' })[s] || 'bg-slate-100 text-slate-700';
+    }
+    function getJenisBadge(j) {
+      return ({ 'PP':'bg-teal-100 text-teal-900 border-teal-200', 'Permenaker':'bg-emerald-100 text-emerald-900 border-emerald-200', 'UU Tersendiri':'bg-amber-100 text-amber-900 border-amber-200', 'Penetapan Presiden':'bg-indigo-100 text-indigo-900 border-indigo-200' })[j] || 'bg-slate-100 text-slate-700';
+    }
+
+    // -----------------------------------------------------------------------
+    // BOOTSTRAP
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', async () => {
+      isAdmin = sessionStorage.getItem(SS_ROLE_KEY) === 'admin';
+      applyRoleUI();
+      initStaticCharts();
+      await loadMasterData();
+      renderAllDynamic();
+      renderKomparasiTable();
+      filterPPNS('ALL');
+      calcBPJS();
+      evalK3Status();
+      renderK3Audit();
+      selectKasus(0);
+      calcUM();
+      calcDCP();
+      renderChecklist();
+      refreshIcons();
+    });
+  </script>
+</body>
+</html>
