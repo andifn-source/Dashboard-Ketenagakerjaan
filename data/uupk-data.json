@@ -1,0 +1,980 @@
+{
+  "meta": {
+    "appTitle": "UUPK 27/2026 & Bank Data Naker",
+    "appSubtitle": "Undang-Undang Nomor 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan & Bank Data Regulasi",
+    "announcement": "Mode Guest bersifat Hanya Baca (Read-Only). Login sebagai Admin untuk mengedit data secara real-time ke Google Sheets.",
+    "lastUpdated": "2026-12-04",
+    "gasApiUrl": "https://script.google.com/macros/s/AKfycbwlbuS47zix_Y_KG4cTnP8JSAF5Qr0sN2l31r6jAUISVElkKjSSSrXd4eaMtYpdXdnc/exec"
+  },
+  "regulasi": [
+    {
+      "id": 1,
+      "nama": "UU No. 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan",
+      "status": "Berlaku",
+      "ket": "Payung hukum ketenagakerjaan baru (LN 2026 No. 179, TLN No. 7222; 313 Pasal), efektif 28 Oktober 2026."
+    },
+    {
+      "id": 2,
+      "nama": "UU No. 13 Tahun 2003 tentang Ketenagakerjaan",
+      "status": "Dicabut Seluruhnya",
+      "ket": "Dicabut & dinyatakan tidak berlaku (Pasal 311 huruf a). Gugatan PHI & penyidikan berjalan tetap pakai UU lama (Ps 300, 304)."
+    },
+    {
+      "id": 3,
+      "nama": "UU No. 6 Tahun 2023 tentang Cipta Kerja (Klaster Naker)",
+      "status": "Dicabut Sebagian",
+      "ket": "Bab IV Bagian Kesatu Pasal 80 huruf a dan Bagian Kedua Pasal 81 dicabut & tidak berlaku (Pasal 311 huruf b)."
+    },
+    {
+      "id": 4,
+      "nama": "PP No. 35 Tahun 2021 (PKWT, Alih Daya, Waktu Kerja, PHK)",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sepanjang tidak bertentangan dengan UUPK (Ps 310), kecuali batas waktu PKWT langsung ikut UUPK."
+    },
+    {
+      "id": 5,
+      "nama": "PP No. 49 Tahun 2025 tentang Pengupahan",
+      "status": "Berlaku Sementara",
+      "ket": "Formula penghitungan UM dipakai untuk UM 2027 dengan rentang indeks α (0,5–1,0) mengikuti Pasal 139 UUPK."
+    },
+    {
+      "id": 6,
+      "nama": "PP No. 34 Tahun 2021 tentang Penggunaan TKA",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sementara sepanjang tidak bertentangan hingga terbit PP baru paling lama 28 Oktober 2027 (Ps 310, 312)."
+    },
+    {
+      "id": 7,
+      "nama": "PP No. 50 Tahun 2012 tentang Penerapan SMK3",
+      "status": "Berlaku Sementara",
+      "ket": "Tetap berlaku sementara sepanjang tidak bertentangan; nomenklatur P2K3 kini disebut Komite K3 (Ps 131, 307)."
+    },
+    {
+      "id": 8,
+      "nama": "UU No. 23 Tahun 2014 tentang Pemerintahan Daerah",
+      "status": "Terdampak / Transisi",
+      "ket": "Suburusan pengawasan ketenagakerjaan ditarik dari Pemda Provinsi ke Kementerian (Pusat) dengan transisi maks. 2 tahun (Ps 258, 302–303)."
+    },
+    {
+      "id": 9,
+      "nama": "UU No. 1 Tahun 2023 tentang KUHP",
+      "status": "Acuan Terkait",
+      "ket": "Rujukan nominal kategori denda pidana (Pasal 79 KUHP: Kat. II Rp10 Jt s.d. Kat. VIII Rp50 M) dan pidana tambahan (Ps 297)."
+    },
+    {
+      "id": 10,
+      "nama": "UU No. 3 Tahun 1951 jo. UU No. 1 Tahun 2026",
+      "status": "Acuan Terkait",
+      "ket": "Kewajiban rahasia jabatan pengawas perburuhan (Ps 5–6 UU 3/1951); denda dikonversi maks. Kat. II (Rp10 Jt) via UU 1/2026."
+    },
+    {
+      "id": 11,
+      "nama": "UU No. 2 Tahun 2004 tentang PPHI",
+      "status": "Acuan Terkait",
+      "ket": "Acuan hukum acara penyelesaian perselisihan hubungan industrial & PHK setelah gagal perundingan bipartit (Ps 210, 228)."
+    },
+    {
+      "id": 12,
+      "nama": "UU No. 21 Tahun 2003 (Ratifikasi Konvensi ILO 81)",
+      "status": "Standar Internasional",
+      "ket": "Standar internasional pengawasan ketenagakerjaan di bawah kendali otoritas pusat, independensi, kompetensi, & kecukupan SDM."
+    },
+    {
+      "id": 13,
+      "nama": "Putusan MK No. 168/PUU-XXI/2023",
+      "status": "Acuan Terkait",
+      "ket": "Dasar konstitusional pembentukan UU Ketenagakerjaan tersendiri yang terpisah dari UU Cipta Kerja."
+    }
+  ],
+  "turunan": [
+    {
+      "id": 1,
+      "klaster": "Perencanaan TK & Informasi (Ps 9)",
+      "jenis": "PP",
+      "eksisting": "Regulasi eksisting Perencanaan TK",
+      "fokus": "Integrasi & interoperabilitas data ketenagakerjaan nasional dan daerah."
+    },
+    {
+      "id": 2,
+      "klaster": "Peningkatan Produktivitas & LPN (Ps 14)",
+      "jenis": "PP",
+      "eksisting": "Regulasi eksisting LPN",
+      "fokus": "Kelembagaan jejaring Lembaga Produktivitas Nasional lintas sektor & daerah."
+    },
+    {
+      "id": 3,
+      "klaster": "Pelatihan Kerja, Dana & BNSP (Ps 16, 23, 32, 34)",
+      "jenis": "PP",
+      "eksisting": "PP BNSP & Sisnaker (transisi 1 thn, Ps 305)",
+      "fokus": "Alokasi dana pelatihan, struktur BNSP langsung di bawah Presiden, & sanksi LPK."
+    },
+    {
+      "id": 4,
+      "klaster": "SKKNI, Akreditasi & Pemagangan DN (Ps 17, 19, 27, 28, 39)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker SKKNI & Pemagangan eksisting",
+      "fokus": "Standar kompetensi, akreditasi LPK, penghentian program, & pemagangan dalam negeri."
+    },
+    {
+      "id": 5,
+      "klaster": "Pemagangan Luar Negeri (Ps 40)",
+      "jenis": "PP",
+      "eksisting": "Transisi perizinan 1 tahun (Ps 301)",
+      "fokus": "Perizinan, hak/kewajiban peserta & penyelenggara pemagangan luar negeri."
+    },
+    {
+      "id": 6,
+      "klaster": "Penempatan TK & Perluasan Kerja (Ps 46, 53, 57)",
+      "jenis": "PP",
+      "eksisting": "UU PMI untuk luar negeri (Ps 44)",
+      "fokus": "LPTKS, larangan pungutan biaya/tahan ijazah, padat karya, & sanksi administratif."
+    },
+    {
+      "id": 7,
+      "klaster": "Sektor Informal: Bantuan Iuran Jamsos (Ps 61)",
+      "jenis": "PP",
+      "eksisting": "Instrumen baru perlindungan informal",
+      "fokus": "Skema PBI JKK & JKM bagi pekerja sektor informal kategori rentan."
+    },
+    {
+      "id": 8,
+      "klaster": "Penggunaan Tenaga Kerja Asing (Ps 62, 63, 72)",
+      "jenis": "PP",
+      "eksisting": "PP No. 34 Tahun 2021 (sementara)",
+      "fokus": "Jabatan & waktu tertentu TKA, RPTKA khusus anak perkawinan campuran, & dana kompensasi."
+    },
+    {
+      "id": 9,
+      "klaster": "PKWT, Kompensasi & Sanksi Adm. (Ps 79, 82, 84, 87–89, 91, 94)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (kecuali durasi PKWT)",
+      "fokus": "Batas waktu PKWT (2+1+1), pencatatan 3 HK, uang kompensasi, & sanksi tahan ijazah."
+    },
+    {
+      "id": 10,
+      "klaster": "Alih Daya & Anak PT BUMN/Tambang (Ps 97, 101)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35/2021 (transisi 1 thn, Ps 306–309)",
+      "fokus": "Pembatasan jasa penunjang & tata cara anak perusahaan PT di BUMN/pertambangan/migas."
+    },
+    {
+      "id": 11,
+      "klaster": "Hubungan Pekerjaan Tertentu: Kemitraan/Platform (Ps 103 ayat 1)",
+      "jenis": "UU Tersendiri",
+      "eksisting": "Belum diatur spesifik di UU lama",
+      "fokus": "Payung hukum khusus pekerja kemitraan berbasis platform digital (gig economy)."
+    },
+    {
+      "id": 12,
+      "klaster": "Hubungan Pekerjaan Tertentu: Perjanjian Lainnya (Ps 103 ayat 2)",
+      "jenis": "Permenaker",
+      "eksisting": "Pengaturan baru pekerjaan fleksibel",
+      "fokus": "Standar penghasilan layak, K3, & jaminan sosial untuk perjanjian kerja fleksibel lainnya."
+    },
+    {
+      "id": 13,
+      "klaster": "Pelindungan Anak & Perempuan (Ps 109, 112, 113, 114)",
+      "jenis": "Permenaker",
+      "eksisting": "Kepmenaker pekerja anak & perempuan malam",
+      "fokus": "Anak bakat/minat, jenis pekerjaan berbahaya anak, & fasilitas pekerja perempuan malam."
+    },
+    {
+      "id": 14,
+      "klaster": "Waktu Kerja, Lembur & Libur Resmi (Ps 115–117, 125)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (sementara)",
+      "fokus": "Waktu kerja & lembur sektor tertentu, perhitungan lembur, & sanksi adm."
+    },
+    {
+      "id": 15,
+      "klaster": "Kebijakan K3 Nasional (Ps 126)",
+      "jenis": "Penetapan Presiden",
+      "eksisting": "Kebijakan K3 Nasional eksisting",
+      "fokus": "Arah kebijakan K3 nasional yang dikoordinasikan Menteri dan ditetapkan Presiden."
+    },
+    {
+      "id": 16,
+      "klaster": "Penerapan K3, SMK3 & Sanksi (Ps 130, 132, 133)",
+      "jenis": "PP",
+      "eksisting": "PP No. 50 Tahun 2012 (SMK3)",
+      "fokus": "Penerapan SMK3 (≥100 pekerja / risiko tinggi), Komite K3, & sanksi administratif."
+    },
+    {
+      "id": 17,
+      "klaster": "Pengupahan, UM, UMS & Dewan Pengupahan (Ps 134–154)",
+      "jenis": "PP",
+      "eksisting": "PP No. 49 Tahun 2025 (formula UM 2027)",
+      "fokus": "Kebijakan pengupahan, UM/UMS, formula keadaan tertentu, struktur/skala upah, & Dewan Pengupahan."
+    },
+    {
+      "id": 18,
+      "klaster": "Komponen Kebutuhan Hidup Layak / KHL (Ps 138 ayat 6)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker KHL eksisting",
+      "fokus": "Jenis & kualitas komponen survei KHL yang dilakukan BPS bersama Depenas."
+    },
+    {
+      "id": 19,
+      "klaster": "Jaminan Kehilangan Pekerjaan & Jamsos UMK (Ps 156, 162)",
+      "jenis": "PP",
+      "eksisting": "PP JKP eksisting",
+      "fokus": "Program JKP (modal awal min. Rp6 T) & tata cara sanksi administratif Jamsos UMK."
+    },
+    {
+      "id": 20,
+      "klaster": "Fasilitas Kesejahteraan & Koperasi Pekerja (Ps 163, 164)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker kesejahteraan pekerja",
+      "fokus": "Kriteria fasilitas kesejahteraan & penumbuhkembangan koperasi pekerja."
+    },
+    {
+      "id": 21,
+      "klaster": "Hubungan Industrial: LKS, PP, PKB, Mogok & Lockout (Ps 171–226)",
+      "jenis": "PP",
+      "eksisting": "PP LKS Tripartit & Permenaker PP/PKB",
+      "fokus": "PP untuk LKS Tripartit, Lockout & sanksi adm.; Permenaker untuk LKS Bipartit, PP/PKB, & mogok."
+    },
+    {
+      "id": 22,
+      "klaster": "PHK & Jaminan Aset Pembayaran Hak (Ps 252, 299)",
+      "jenis": "PP",
+      "eksisting": "PP No. 35 Tahun 2021 (sebagian)",
+      "fokus": "Teknis PHK & tata cara pendahuluan pembayaran hak pekerja dari aset pemberi kerja."
+    },
+    {
+      "id": 23,
+      "klaster": "Dana Cadangan Pesangon (Ps 253 ayat 5 & 7)",
+      "jenis": "PP",
+      "eksisting": "Regulasi baru (belum ada di UU lama)",
+      "fokus": "Tata cara iuran, akrual, pengelolaan lembaga pemerintah, & sanksi administratif."
+    },
+    {
+      "id": 24,
+      "klaster": "Pelaksanaan Pengawasan & Transisi Sentralisasi (Ps 258, 303)",
+      "jenis": "PP",
+      "eksisting": "Perpres/Permenaker Pengawasan lama",
+      "fokus": "Struktur unit pengawasan pusat-daerah, kewenangan, & pengalihan ASN provinsi ke Kementerian (2 thn)."
+    },
+    {
+      "id": 25,
+      "klaster": "Komite Pengawasan Ketenagakerjaan (Ps 265)",
+      "jenis": "PP",
+      "eksisting": "Kelembagaan baru tripartit",
+      "fokus": "Komposisi anggota, tugas, fungsi, & mekanisme rekomendasi Komite Pengawasan."
+    },
+    {
+      "id": 26,
+      "klaster": "Tata Cara Pelaporan Pengawasan Berkala (Ps 260)",
+      "jenis": "Permenaker",
+      "eksisting": "Permenaker pelaporan pengawasan",
+      "fokus": "Format laporan berkala ke Menteri & penyampaian perkembangan kasus ke pelapor."
+    }
+  ],
+  "bankData": [
+    {
+      "id": "BD-001",
+      "judul": "UU No. 27 Tahun 2026 tentang Pelindungan Ketenagakerjaan (UUPK)",
+      "nomor": "UU 27/2026",
+      "tahun": 2026,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Berlaku",
+      "ringkasan": "Undang-undang payung ketenagakerjaan baru pengganti UU 13/2003 dan klaster ketenagakerjaan UU Cipta Kerja. Terdiri dari 313 pasal, berlaku efektif 28 Oktober 2026.",
+      "pasalKunci": "Ps 78–79 (Ijazah), Ps 82 (PKWT 2+1+1), Ps 97 (Alih Daya), Ps 126–133 (K3), Ps 139 (UM), Ps 155 (6 BPJS), Ps 228–253 (PHK & DCP), Ps 267 (Desk Polri), Ps 268–298 (Pidana).",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-002",
+      "judul": "Putusan Mahkamah Konstitusi No. 168/PUU-XXI/2023",
+      "nomor": "MK 168/2023",
+      "tahun": 2024,
+      "jenis": "Putusan MK",
+      "kategori": "Regulasi Umum",
+      "status": "Acuan",
+      "ringkasan": "Putusan MK yang mengabulkan sebagian uji materi UU Cipta Kerja klaster ketenagakerjaan dan memerintahkan pembentuk UU menyusun UU Ketenagakerjaan baru yang terpisah.",
+      "pasalKunci": "Pemulihan istirahat mingguan 2 hari, pembatasan outsourcing, upah sektoral wajib, prosedur PHK wajib inkracht.",
+      "link": "https://www.mkri.id/"
+    },
+    {
+      "id": "BD-003",
+      "judul": "PP No. 49 Tahun 2025 tentang Pengupahan",
+      "nomor": "PP 49/2025",
+      "tahun": 2025,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Pengupahan",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur kebijakan pengupahan, struktur dan skala upah, serta formula penetapan Upah Minimum dengan rentang indeks tertentu (α) yang diselaraskan dengan Pasal 139 UUPK.",
+      "pasalKunci": "Formula UM = UM(t) + (Inflasi + PE × α), batas penetapan UMP 21 Nov & UMK 25 Nov, kewajiban SSU.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-004",
+      "judul": "PP No. 35 Tahun 2021 tentang PKWT, Alih Daya, Waktu Kerja & PHK",
+      "nomor": "PP 35/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Hubungan Kerja & PKWT",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Tetap berlaku sementara berdasarkan Pasal 310 UUPK sepanjang tidak bertentangan. Batas waktu PKWT, alih daya, dan faktor pengali pesangon 0,5x/0,75x kini mengikuti UUPK.",
+      "pasalKunci": "Uang kompensasi PKWT, perhitungan upah lembur per jam (1/173 × upah sebulan), tata cara pemberitahuan PHK.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-005",
+      "judul": "PP No. 34 Tahun 2021 tentang Penggunaan Tenaga Kerja Asing",
+      "nomor": "PP 34/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "TKA & Alih Daya",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur pengesahan RPTKA, kewajiban alih teknologi melalui TKI pendamping, dan Dana Kompensasi Penggunaan TKA (DKP-TKA) sambil menunggu PP turunan UUPK.",
+      "pasalKunci": "Larangan pemberi kerja perseorangan mempekerjakan TKA (Ps 272 UUPK), kewajiban pemulangan TKA (Ps 273 UUPK).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-006",
+      "judul": "UU No. 1 Tahun 1970 tentang Keselamatan Kerja",
+      "nomor": "UU 1/1970",
+      "tahun": 1970,
+      "jenis": "Undang-Undang",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku",
+      "ringkasan": "Undang-undang pokok keselamatan kerja yang mengatur syarat-syarat K3 di segala tempat kerja di wilayah hukum RI, pembinaan K3, dan pemeriksaan kesehatan tenaga kerja.",
+      "pasalKunci": "Ps 3 (Syarat K3), Ps 8 (Pemeriksaan Kesehatan), Ps 9 (Pembinaan K3), Ps 10 (P2K3/Komite K3).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-007",
+      "judul": "PP No. 50 Tahun 2012 tentang Penerapan Sistem Manajemen K3 (SMK3)",
+      "nomor": "PP 50/2012",
+      "tahun": 2012,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Pedoman teknis penerapan SMK3 bagi perusahaan dengan ≥100 pekerja atau tingkat potensi bahaya tinggi, termasuk 5 elemen siklus dan audit eksternal SMK3.",
+      "pasalKunci": "Ps 5 (Kewajiban SMK3), Ps 6 (5 Elemen SMK3), Lampiran I & II (Kriteria Audit 64/122/166 kriteria).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-008",
+      "judul": "Permenaker No. 5 Tahun 2018 tentang K3 Lingkungan Kerja",
+      "nomor": "Permenaker 5/2018",
+      "tahun": 2018,
+      "jenis": "Permenaker",
+      "kategori": "K3 & SMK3",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur Nilai Ambang Batas (NAB) faktor fisika dan kimia, standar faktor biologi, ergonomi, psikologi kerja, serta persyaratan higiene dan sanitasi lingkungan kerja.",
+      "pasalKunci": "NAB Kebisingan 85 dBA (8 jam), pencahayaan, iklim kerja, kualitas udara dalam ruangan, & kompetensi ahli K3.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-009",
+      "judul": "UU No. 24 Tahun 2011 tentang Badan Penyelenggara Jaminan Sosial (BPJS)",
+      "nomor": "UU 24/2011",
+      "tahun": 2011,
+      "jenis": "Undang-Undang",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Dasar hukum kelembagaan BPJS Kesehatan dan BPJS Ketenagakerjaan serta kewajiban pendaftaran pekerja oleh pemberi kerja beserta sanksi administratif dan pidana.",
+      "pasalKunci": "Ps 15 (Kewajiban Pendaftaran), Ps 17 (Sanksi Adm.), Ps 19 (Kewajiban Memungut & Menyetor Iuran), Ps 55 (Sanksi Pidana).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-010",
+      "judul": "UU No. 40 Tahun 2004 tentang Sistem Jaminan Sosial Nasional (SJSN)",
+      "nomor": "UU 40/2004",
+      "tahun": 2004,
+      "jenis": "Undang-Undang",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Payung besar penyelenggaraan program jaminan sosial nasional yang meliputi Jaminan Kesehatan, JKK, JHT, JP, dan JKM (ditambah JKP pada regulasi berikutnya).",
+      "pasalKunci": "Ps 18 (Jenis Program Jaminan Sosial), Prinsip gotong royong, nirlaba, keterbukaan, dan portabilitas.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-011",
+      "judul": "PP No. 37 Tahun 2021 tentang Penyelenggaraan Program JKP",
+      "nomor": "PP 37/2021",
+      "tahun": 2021,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku Sementara",
+      "ringkasan": "Mengatur manfaat Jaminan Kehilangan Pekerjaan berupa uang tunai (maks. 6 bulan), akses informasi pasar kerja, dan pelatihan kerja bagi pekerja ter-PHK yang memenuhi masa iur.",
+      "pasalKunci": "Rekomposisi iuran JKK/JKM 0,24% + iuran Pemerintah 0,22%, syarat kepesertaan min. 12 bulan dalam 24 bulan.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-012",
+      "judul": "PP No. 44 Tahun 2015 jo. PP No. 82 Tahun 2019 (JKK & JKM)",
+      "nomor": "PP 44/2015",
+      "tahun": 2019,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur besaran iuran JKK (5 tingkat risiko: 0,24%–1,74%) dan JKM (0,30%), manfaat perawatan medis tanpa plafon sesuai indikasi, santunan kematian, serta beasiswa anak.",
+      "pasalKunci": "Santunan JKM Rp42 Jt, manfaat beasiswa hingga 2 anak (maks. Rp174 Jt), perawatan JKK unlimited.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-013",
+      "judul": "PP No. 46 Tahun 2015 (JHT) & PP No. 45 Tahun 2015 (JP)",
+      "nomor": "PP 46 & 45/2015",
+      "tahun": 2015,
+      "jenis": "Peraturan Pemerintah",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur skema tabungan Jaminan Hari Tua (3,7% perusahaan + 2% pekerja) dan Jaminan Pensiun (2% perusahaan + 1% pekerja dengan batas atas upah yang disesuaikan setiap tahun).",
+      "pasalKunci": "Klaim JHT penuh saat pensiun/PHK/resign, klaim parsial 10%/30% setelah 10 tahun; manfaat pensiun berkala JP.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-014",
+      "judul": "Perpres No. 82 Tahun 2018 jo. Perpres 59/2024 (JKN BPJS Kesehatan)",
+      "nomor": "Perpres 82/2018",
+      "tahun": 2024,
+      "jenis": "Peraturan Presiden",
+      "kategori": "Jaminan Sosial BPJS",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur kepesertaan PPU (Pekerja Penerima Upah) pada BPJS Kesehatan dengan tarif 5% (4% pemberi kerja, 1% pekerja), batas atas upah Rp12 Juta, serta manfaat KRIS.",
+      "pasalKunci": "Menanggung 1 pekerja + 1 pasangan + 3 anak (total 5 jiwa), tambahan anggota keluarga dikenai 1% per orang.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-015",
+      "judul": "UU No. 2 Tahun 2004 tentang Penyelesaian Perselisihan Hubungan Industrial",
+      "nomor": "UU 2/2004",
+      "tahun": 2004,
+      "jenis": "Undang-Undang",
+      "kategori": "PHK & Pesangon",
+      "status": "Berlaku",
+      "ringkasan": "Hukum acara penyelesaian 4 jenis perselisihan hubungan industrial (hak, kepentingan, PHK, antar SP/SB) melalui Bipartit, Mediasi/Konsiliasi/Arbitrase, dan Pengadilan Hubungan Industrial (PHI).",
+      "pasalKunci": "Ps 3 (Bipartit maks. 30 HK), Ps 13 (Anjuran Mediator 30 HK), Ps 56 (Kompetensi PHI), Ps 58 (Bebas biaya perkara <Rp150 Jt).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-016",
+      "judul": "UU No. 21 Tahun 2000 tentang Serikat Pekerja / Serikat Buruh",
+      "nomor": "UU 21/2000",
+      "tahun": 2000,
+      "jenis": "Undang-Undang",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Berlaku",
+      "ringkasan": "Menjamin kebebasan berserikat pekerja (pembentukan SP/SB minimal 10 orang), pencatatan di Disnaker, serta larangan tegas tindakan anti-serikat (union busting).",
+      "pasalKunci": "Ps 5 (Min. 10 pekerja), Ps 28 (Larangan menghalang-halangi SP/SB), Ps 43 (Sanksi pidana union busting jo. Ps 291 UUPK).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-017",
+      "judul": "Permenaker No. 28 Tahun 2014 tentang Pembuatan & Pengesahan PP & PKB",
+      "nomor": "Permenaker 28/2014",
+      "tahun": 2014,
+      "jenis": "Permenaker",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Berlaku",
+      "ringkasan": "Pedoman teknis penyusunan, pengesahan Peraturan Perusahaan (wajib bagi perusahaan ≥10 pekerja yang belum punya PKB) serta perundingan dan pendaftaran Perjanjian Kerja Bersama (PKB).",
+      "pasalKunci": "Masa berlaku PP/PKB 2 tahun; wajib melampirkan Struktur & Skala Upah (SSU) saat pengesahan.",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-018",
+      "judul": "Permenaker No. 6 Tahun 2016 tentang Tunjangan Hari Raya (THR) Keagamaan",
+      "nomor": "Permenaker 6/2016",
+      "tahun": 2016,
+      "jenis": "Permenaker",
+      "kategori": "Pengupahan",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur hak THR bagi pekerja dengan masa kerja minimal 1 bulan secara terus-menerus (proporsional), 1 bulan upah bagi masa kerja ≥12 bulan, wajib dibayar paling lambat H-7 hari raya.",
+      "pasalKunci": "Ps 3 (Besaran THR), Ps 5 (Batas H-7), Ps 10 (Denda keterlambatan 5% tanpa menghilangkan kewajiban bayar THR).",
+      "link": "https://jdih.kemnaker.go.id/"
+    },
+    {
+      "id": "BD-019",
+      "judul": "UU No. 21 Tahun 2003 (Ratifikasi Konvensi ILO No. 81)",
+      "nomor": "UU 21/2003",
+      "tahun": 2003,
+      "jenis": "Konvensi ILO",
+      "kategori": "Pengawasan & Pidana",
+      "status": "Berlaku",
+      "ringkasan": "Ratifikasi Konvensi ILO mengenai Pengawasan Ketenagakerjaan dalam Industri dan Perdagangan yang menjadi dasar sentralisasi pengawasan di bawah otoritas pusat (Ps 258 UUPK).",
+      "pasalKunci": "Independensi pengawas, wewenang memasuki tempat kerja tanpa pemberitahuan, kerahasiaan pelapor.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-020",
+      "judul": "UU No. 1 Tahun 2023 tentang Kitab Undang-Undang Hukum Pidana (KUHP)",
+      "nomor": "UU 1/2023",
+      "tahun": 2023,
+      "jenis": "Undang-Undang",
+      "kategori": "Pengawasan & Pidana",
+      "status": "Berlaku",
+      "ringkasan": "Menjadi acuan standar kategori denda pidana (Pasal 79: Kategori I Rp1 Jt hingga Kategori VIII Rp50 Miliar) dan pertanggungjawaban pidana korporasi dalam UU No. 27 Tahun 2026.",
+      "pasalKunci": "Ps 45–50 (Pidana Korporasi), Ps 79 (Kategori Denda I–VIII), Ps 120–122 (Pidana Tambahan Korporasi).",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-021",
+      "judul": "UU No. 8 Tahun 2016 tentang Penyandang Disabilitas",
+      "nomor": "UU 8/2016",
+      "tahun": 2016,
+      "jenis": "Undang-Undang",
+      "kategori": "Hubungan Kerja & PKWT",
+      "status": "Berlaku",
+      "ringkasan": "Menjamin hak pekerjaan tanpa diskriminasi dan kuota wajib mempekerjakan penyandang disabilitas minimal 2% di Pemerintah/BUMN/BUMD dan minimal 1% di perusahaan swasta.",
+      "pasalKunci": "Ps 53 (Kuota 2% & 1% — dipertegas di Ps 105 UUPK), kewajiban akomodasi layak & APD adaptif.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-022",
+      "judul": "UU No. 18 Tahun 2017 tentang Pelindungan Pekerja Migran Indonesia (PMI)",
+      "nomor": "UU 18/2017",
+      "tahun": 2017,
+      "jenis": "Undang-Undang",
+      "kategori": "TKA & Alih Daya",
+      "status": "Berlaku",
+      "ringkasan": "Mengatur pelindungan sebelum, selama, dan setelah bekerja bagi Pekerja Migran Indonesia di luar negeri, termasuk pembebasan biaya penempatan untuk jabatan tertentu.",
+      "pasalKunci": "Diacu dalam Ps 44 UUPK untuk penempatan tenaga kerja ke luar negeri.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-023",
+      "judul": "UU No. 13 Tahun 2003 tentang Ketenagakerjaan (Historis)",
+      "nomor": "UU 13/2003",
+      "tahun": 2003,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Dicabut",
+      "ringkasan": "Undang-undang ketenagakerjaan terdahulu yang telah dicabut seluruhnya oleh Pasal 311 huruf a UU No. 27 Tahun 2026. Masih digunakan sebagai referensi historis & perkara berjalan (Ps 300).",
+      "pasalKunci": "Dicabut efektif 28 Oktober 2026; perkara PHI & penyidikan sebelum tanggal berlaku tetap memakai ketentuan lama.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-024",
+      "judul": "UU No. 6 Tahun 2023 tentang Cipta Kerja — Klaster Naker (Historis)",
+      "nomor": "UU 6/2023",
+      "tahun": 2023,
+      "jenis": "Undang-Undang",
+      "kategori": "Regulasi Umum",
+      "status": "Dicabut",
+      "ringkasan": "Penetapan Perppu 2/2022 menjadi UU. Khusus Bab IV Bagian Kesatu Pasal 80 huruf a dan Bagian Kedua Pasal 81 (Klaster Ketenagakerjaan) telah dicabut oleh Pasal 311 huruf b UUPK.",
+      "pasalKunci": "Klaster Naker dicabut; beberapa PP pelaksananya (PP 34/2021, PP 35/2021) berlaku sementara berdasarkan Ps 310 UUPK.",
+      "link": "https://peraturan.bpk.go.id/"
+    },
+    {
+      "id": "BD-025",
+      "judul": "Checklist Audit Kepatuhan HRGA & Template Bipartit UUPK 2026",
+      "nomor": "SOP-HRGA-2026",
+      "tahun": 2026,
+      "jenis": "SOP / Template",
+      "kategori": "Hubungan Industrial & SP/SB",
+      "status": "Acuan",
+      "ringkasan": "Panduan praktis 17 kategori (146 butir) kepatuhan HRGA pasca berlakunya UU No. 27/2026, mencakup revisi kontrak PKWT (2+1+1), penghapusan tahan ijazah, akrual Dana Cadangan Pesangon, dan pembentukan Komite K3.",
+      "pasalKunci": "Prioritas Tinggi: 70 butir wajib selesai sebelum pengawasan terpusat & tenggat PP 28 Okt 2027.",
+      "link": "#timeline"
+    }
+  ],
+  "pidana": [
+    {
+      "id": 1,
+      "pasal": "Pasal 268",
+      "subjek": "Pelaksana Penempatan TK Swasta",
+      "perbuatan": "Tidak memberikan pelindungan sejak rekrutmen s.d. penempatan (Ps 46 ayat 4 huruf d–j).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 2,
+      "pasal": "Pasal 269",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberi pelindungan data pribadi, K3, anti-pemerasan/kekerasan/perundungan (Ps 46 ayat 8 huruf a–e).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 3,
+      "pasal": "Pasal 270",
+      "subjek": "LPTKS Swasta",
+      "perbuatan": "Memungut biaya penempatan selain dari pengguna TK & golongan/jabatan tertentu (Ps 50 ayat 2).",
+      "orang": "Denda Kat. IV – VI",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 4,
+      "pasal": "Pasal 271",
+      "subjek": "Perseorangan / Badan Hukum",
+      "perbuatan": "Melakukan penempatan TK & memungut biaya tanpa perizinan berusaha (Ps 51).",
+      "orang": "Penjara maks. 3 thn &/atau denda maks. Kat. III",
+      "korp": "Badan Hukum: Denda Kat. IV – VI",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 5,
+      "pasal": "Pasal 272",
+      "subjek": "Pemberi Kerja Perseorangan",
+      "perbuatan": "Mempekerjakan Tenaga Kerja Asing (Ps 62 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak (khusus perseorangan)",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 6,
+      "pasal": "Pasal 273",
+      "subjek": "Pemberi Kerja Non-Perseorangan",
+      "perbuatan": "Tidak membayar upah TKA &/atau tidak memulangkan TKA setelah hubungan kerja berakhir (Ps 65 ayat 1d, e).",
+      "orang": "Denda Kat. IV – VI",
+      "korp": "Denda Kat. IV – VI (wajib tetap bayar/pulangkan)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 7,
+      "pasal": "Pasal 274",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Membayar upah <75%/<UM &/atau tidak memberi Jamsos pada masa percobaan (Ps 92 ayat 2a, b).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 8,
+      "pasal": "Pasal 275",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan pelindungan sesuai ragam disabilitas kepada TK disabilitas (Ps 104 ayat 1).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 9,
+      "pasal": "Pasal 276",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Melanggar larangan mempekerjakan Anak (Ps 106).",
+      "orang": "Penjara maks. 10 thn &/atau denda maks. Kat. VI",
+      "korp": "Denda Kat. IV – VII (Rp200 Jt – Rp5 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI",
+        "VII"
+      ]
+    },
+    {
+      "id": 10,
+      "pasal": "Pasal 277",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan Anak pada pekerjaan ringan tanpa memenuhi 7 syarat wajib (Ps 107 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 11,
+      "pasal": "Pasal 278",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan Anak untuk bakat/minat tanpa memenuhi 3 syarat wajib (Ps 109 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "II"
+      ]
+    },
+    {
+      "id": 12,
+      "pasal": "Pasal 279",
+      "subjek": "Setiap Orang / Korporasi",
+      "perbuatan": "Mempekerjakan/melibatkan Anak pada bentuk-bentuk pekerjaan terburuk (Ps 112 ayat 1).",
+      "orang": "Penjara maks. 15 thn &/atau denda maks. Kat. VII",
+      "korp": "Denda Kat. IV – VIII (Rp200 Jt – Rp50 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VII",
+        "VIII"
+      ]
+    },
+    {
+      "id": 13,
+      "pasal": "Pasal 280",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Melanggar larangan kerja malam/diskriminasi pekerja perempuan & ibu hamil (Ps 114 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "II"
+      ]
+    },
+    {
+      "id": 14,
+      "pasal": "Pasal 281",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan melebihi waktu kerja tanpa membayar upah kerja lembur (Ps 116 ayat 2).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 15,
+      "pasal": "Pasal 282",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan waktu istirahat dan cuti (Ps 118 ayat 1, 2, 5).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 16,
+      "pasal": "Pasal 283",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan kesempatan melaksanakan ibadah yang diwajibkan agamanya (Ps 119).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 17,
+      "pasal": "Pasal 284",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberikan cuti melahirkan &/atau waktu istirahat keguguran (Ps 121).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 18,
+      "pasal": "Pasal 285",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Mempekerjakan pada hari istirahat mingguan/libur resmi tanpa bayar lembur (Ps 125 ayat 3, 4).",
+      "orang": "Penjara maks. 1 thn &/atau denda maks. Kat. II",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "II",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 19,
+      "pasal": "Pasal 286",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak menerapkan kewajiban K3 sehingga mengakibatkan disabilitas total tetap atau meninggal dunia (Ps 128).",
+      "orang": "Penjara maks. 6 thn &/atau denda maks. Kat. V",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "V"
+      ]
+    },
+    {
+      "id": 20,
+      "pasal": "Pasal 287",
+      "subjek": "Pemberi Kerja (Non-UMK)",
+      "perbuatan": "Tidak membayar Upah sesuai kesepakatan (Ps 135 ayat 3; dikecualikan bagi UMK).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 21,
+      "pasal": "Pasal 288",
+      "subjek": "Pengusaha",
+      "perbuatan": "Membayar Upah lebih rendah dari Upah Minimum (UMP/UMK/UMSP/UMSK, Ps 140 ayat 5).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 22,
+      "pasal": "Pasal 289",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak membayar Upah bagi pekerja yang berhalangan sah/sakit/haid/menikah/mogok sah (Ps 149 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 23,
+      "pasal": "Pasal 290",
+      "subjek": "Pemberi Kerja (Non-UMK)",
+      "perbuatan": "Tidak mengikutsertakan pekerja dalam Jamsos setelah sanksi adm. tidak dipatuhi (Ps 155 ayat 2).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 24,
+      "pasal": "Pasal 291",
+      "subjek": "Setiap Orang / Korporasi",
+      "perbuatan": "Menghalang-halangi atau memaksa kebebasan berserikat SP/SB (Ps 169).",
+      "orang": "Penjara maks. 5 thn &/atau denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 25,
+      "pasal": "Pasal 292",
+      "subjek": "Setiap Orang",
+      "perbuatan": "Menghalang-halangi hak Mogok Kerja yang sah, tertib, dan damai (Ps 217 ayat 1).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 26,
+      "pasal": "Pasal 293",
+      "subjek": "Setiap Orang",
+      "perbuatan": "Menangkap &/atau menahan pekerja/pengurus SP/SB yang mogok kerja secara sah (Ps 217 ayat 3).",
+      "orang": "Penjara maks. 4 thn &/atau denda maks. Kat. IV",
+      "korp": "Tidak diatur khusus",
+      "isKorp": "TIDAK",
+      "kat": [
+        "IV"
+      ]
+    },
+    {
+      "id": 27,
+      "pasal": "Pasal 294",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak mempekerjakan kembali pekerja yang PHK-nya batal demi hukum (Ps 228 ayat 7, Ps 230 ayat 2).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 28,
+      "pasal": "Pasal 295",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Dengan sengaja tidak membayar uang pesangon, UPMK, dan UPH (Ps 232 ayat 1).",
+      "orang": "Penjara maks. 4 thn ATAU denda maks. Kat. IV",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 29,
+      "pasal": "Pasal 296",
+      "subjek": "Pemberi Kerja",
+      "perbuatan": "Tidak memberi akses/data ke Pengawas, tidak lapor kondisi naker, atau tak tindaklanjuti rekomendasi (Ps 259, 264).",
+      "orang": "Penjara maks. 2 thn &/atau denda maks. Kat. III",
+      "korp": "Denda Kat. IV – VI (Rp200 Jt – Rp2 M)",
+      "isKorp": "YA",
+      "kat": [
+        "III",
+        "IV",
+        "VI"
+      ]
+    },
+    {
+      "id": 30,
+      "pasal": "Pasal 297",
+      "subjek": "Hakim (Ketentuan Tambahan)",
+      "perbuatan": "Penjatuhan pidana tambahan sesuai KUHP terhadap pelanggaran Pasal 268–296.",
+      "orang": "Pidana Tambahan KUHP",
+      "korp": "Berlaku bagi Korporasi",
+      "isKorp": "YA",
+      "kat": [
+        "ALL"
+      ]
+    },
+    {
+      "id": 31,
+      "pasal": "Pasal 298",
+      "subjek": "Pemberi Kerja (Penegasan)",
+      "perbuatan": "Sanksi pidana penjara/denda TIDAK menghapus kewajiban membayar hak & ganti kerugian pekerja.",
+      "orang": "Kewajiban Perdata Tetap Ada",
+      "korp": "Kewajiban Perdata Tetap Ada",
+      "isKorp": "YA",
+      "kat": [
+        "ALL"
+      ]
+    }
+  ]
+}
